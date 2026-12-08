@@ -1,12 +1,30 @@
 
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { StoryItem } from '../../types.ts';
 import { fetchRelatos, getCachedRelatos } from '../../services/supabaseClient.ts';
 import { LEGENDARY_TALES } from '../../constants.ts';
 import { ArrowLeft, Play, Pause, SkipBack, SkipForward, Quote, Timer, ChevronRight, Volume2, Loader2, Clock, Feather, Volume1, VolumeX, BookOpen, RotateCcw, CheckCircle2, FastForward } from 'lucide-react';
 
+const normalizeTitle = (value: string) =>
+  value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+
 // Marcas de tiempo de alta precisión sincronizadas a 1x.
 const STORY_TIMESTAMPS: Record<string, number[]> = {
+  "Gustavo Gutiérrez Cabello": [
+    0.0,   // Párrafo 1: 0:00:00 - 0:03:00
+    4.0,   // Párrafo 2: 0:04:00 - 0:18:00
+    19.0,  // Párrafo 3: 0:19:00 - 0:43:00
+    44.0,  // Párrafo 4: 0:44:00 - 0:54:00
+    55.0,  // Párrafo 5: 0:55:00 - 1:26:00
+    87.0,  // Párrafo 6: 1:27:00 - 1:38:00
+    99.0,  // Párrafo 7: 1:39:00 - 1:50:00
+    111.0, // Párrafo 8: 1:51:00 - 2:21:00
+    142.0, // Párrafo 9: 2:22:00 - 2:45:00
+    166.0  // Párrafo 10: 2:46:00 - fin del audio
+  ],
   "Rafael Escalona": [
     0.0,   // Párrafo 1
     20.0,  // Párrafo 2
@@ -193,8 +211,11 @@ const LegendaryTales: React.FC = () => {
   const [duration, setDuration] = useState(0);
   const [currentTime, setCurrentTime] = useState(0);
   
+  // Compensación de latencia calibrada por velocidad (1x, 1.25x, 1.5x):
+  // A mayor velocidad, las transiciones visuales y el desplazamiento suave necesitan un ligero adelanto
+  // en la línea de tiempo del audio para coincidir exactamente con el inicio hablado de cada párrafo.
   const dynamicLatency = useMemo(() => {
-    return -0.3 * playbackSpeed; 
+    return -0.15 + (playbackSpeed - 1) * 0.8;
   }, [playbackSpeed]);
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -202,17 +223,17 @@ const LegendaryTales: React.FC = () => {
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.volume = volume;
-  }, [volume]);
+  }, [volume, selectedStory]);
 
   useEffect(() => {
     if (audioRef.current) audioRef.current.playbackRate = playbackSpeed;
-  }, [playbackSpeed]);
+  }, [playbackSpeed, selectedStory]);
 
   useEffect(() => {
     let isMounted = true;
     const loadRelatos = async () => {
       try {
-        const data = await fetchRelatos();
+        const data = await fetchRelatos(true);
         if (isMounted && data && data.length > 0) {
           // Combinar datos remotos con predefinidos asegurando integridad
           const combined = [...data];
@@ -242,8 +263,9 @@ const LegendaryTales: React.FC = () => {
 
   const timestamps = useMemo(() => {
     if (!selectedStory) return [];
-    const matchKey = Object.keys(STORY_TIMESTAMPS).find(key => 
-      selectedStory.titulo.toLowerCase().includes(key.toLowerCase())
+    const normalizedStoryTitle = normalizeTitle(selectedStory.titulo);
+    const matchKey = Object.keys(STORY_TIMESTAMPS).find(key =>
+      normalizedStoryTitle.includes(normalizeTitle(key))
     );
     const baseTimestamps = matchKey ? STORY_TIMESTAMPS[matchKey] : [0];
     const finalTimestamps = [...baseTimestamps];
@@ -261,6 +283,20 @@ const LegendaryTales: React.FC = () => {
     return `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
   };
 
+  const updateParagraphFromTime = useCallback((time: number) => {
+    if (paragraphs.length === 0 || timestamps.length === 0) return;
+    const adjustedTime = time + dynamicLatency;
+    let index = 0;
+    for (let i = timestamps.length - 1; i >= 0; i--) {
+      if (adjustedTime >= timestamps[i]) {
+        index = i;
+        break;
+      }
+    }
+    const clampedIndex = Math.min(index, paragraphs.length - 1);
+    setActiveParagraphIndex(prev => (prev !== clampedIndex ? clampedIndex : prev));
+  }, [dynamicLatency, paragraphs.length, timestamps]);
+
   const handleTimeUpdate = () => {
     if (!audioRef.current) return;
     const time = audioRef.current.currentTime;
@@ -271,22 +307,32 @@ const LegendaryTales: React.FC = () => {
     updateParagraphFromTime(time);
   };
 
-  const updateParagraphFromTime = (time: number) => {
-    const adjustedTime = time + dynamicLatency;
-    let index = 0;
-    for (let i = timestamps.length - 1; i >= 0; i--) {
-      if (adjustedTime >= timestamps[i]) {
-        index = i;
-        break;
+  // Muestreo de alta frecuencia durante la reproducción para evitar el desfase (~250ms) del evento nativo timeupdate en velocidades 1.25x y 1.5x
+  useEffect(() => {
+    if (!selectedStory || !isPlaying || isFinished) return;
+    const syncInterval = window.setInterval(() => {
+      if (audioRef.current && !audioRef.current.paused) {
+        const time = audioRef.current.currentTime;
+        setCurrentTime(time);
+        updateParagraphFromTime(time);
       }
+    }, 75);
+    return () => window.clearInterval(syncInterval);
+  }, [selectedStory, isPlaying, isFinished, updateParagraphFromTime]);
+
+  // Re-evaluar párrafo activo inmediatamente si el usuario cambia la velocidad de reproducción
+  useEffect(() => {
+    if (audioRef.current && selectedStory && !isFinished) {
+      updateParagraphFromTime(audioRef.current.currentTime);
     }
-    if (index !== activeParagraphIndex && index < paragraphs.length) {
-      setActiveParagraphIndex(index);
-    }
-  };
+  }, [playbackSpeed, selectedStory, isFinished, updateParagraphFromTime]);
 
   const handleLoadedMetadata = () => {
-    if (audioRef.current) setDuration(audioRef.current.duration);
+    if (audioRef.current) {
+      setDuration(audioRef.current.duration);
+      audioRef.current.playbackRate = playbackSpeed;
+      audioRef.current.volume = volume;
+    }
   };
 
   const handleEnded = () => {
@@ -359,9 +405,15 @@ const LegendaryTales: React.FC = () => {
   const jumpToParagraph = (index: number) => {
     if (audioRef.current && timestamps[index] !== undefined) {
       audioRef.current.currentTime = timestamps[index];
+      audioRef.current.playbackRate = playbackSpeed;
+      setCurrentTime(timestamps[index]);
       setActiveParagraphIndex(index);
       setIsFinished(false);
-      if (!isPlaying) setIsPlaying(true);
+      if (audioRef.current.paused) {
+        setIsPlaying(true);
+        window.dispatchEvent(new CustomEvent('talePlay'));
+        audioRef.current.play().catch(console.error);
+      }
     }
   };
 
@@ -401,11 +453,19 @@ const LegendaryTales: React.FC = () => {
           preload="metadata"
           onWaiting={() => setIsAudioBuffering(true)}
           onPlaying={() => {
+            if (audioRef.current) {
+              audioRef.current.playbackRate = playbackSpeed;
+            }
             setIsAudioBuffering(false);
             setIsPlaying(true);
             window.dispatchEvent(new CustomEvent('talePlay'));
           }}
-          onCanPlay={() => setIsAudioBuffering(false)}
+          onCanPlay={() => {
+            if (audioRef.current) {
+              audioRef.current.playbackRate = playbackSpeed;
+            }
+            setIsAudioBuffering(false);
+          }}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onEnded={() => {
@@ -413,6 +473,9 @@ const LegendaryTales: React.FC = () => {
             window.dispatchEvent(new CustomEvent('talePause'));
           }}
           onPlay={() => {
+            if (audioRef.current) {
+              audioRef.current.playbackRate = playbackSpeed;
+            }
             setIsPlaying(true);
             window.dispatchEvent(new CustomEvent('talePlay'));
           }}

@@ -1,31 +1,30 @@
 
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { AudioItem, VideoItem, StoryItem } from '../../types.ts';
+import { AudioItem, StoryItem } from '../../types.ts';
 import { HERO_GALLERY, LEGENDARY_TALES } from '../../constants.ts';
 import Button from '../Button.tsx';
-import MediaModal from '../MediaModal.tsx';
-import { Play, Sparkles, ArrowRight, User, Video, Calendar, Pause, Mic2, Globe, BookOpen, Headphones, X, Star, Feather, ChevronRight, Disc, ListMusic, Quote } from 'lucide-react';
-import { fetchLatestAudio, fetchRecentAudios, fetchRecentVideos, fetchRelatos, getCachedRelatos } from '../../services/supabaseClient.ts';
+import { Play, Sparkles, ArrowRight, User, Video, Pause, Mic2, Globe, BookOpen, Headphones, Feather, ChevronRight, Disc, ListMusic, Quote, Youtube, ExternalLink } from 'lucide-react';
+import { fetchLatestAudio, fetchRecentAudios, fetchRelatos, getCachedRelatos } from '../../services/supabaseClient.ts';
 import { AccordionPlayIcon, AcordeonMinimal, GuacharacaMinimal, CajaMinimal, NotaMusicalMinimal } from '../CustomIcons.tsx';
 import ScrollReveal from '../ScrollReveal.tsx';
 import TypewriterHeroText from '../TypewriterHeroText.tsx';
 import SpotlightCard from '../SpotlightCard.tsx';
 import AudioEqualizer from '../AudioEqualizer.tsx';
 
+const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@EstampasVallenatasColombia';
+
 interface HomeProps {
   onPlayAudio?: (audio: AudioItem, list?: AudioItem[]) => void;
-  onVideoOpen?: () => void;
   currentAudioId?: number;
   isPlaying?: boolean;
 }
 
-const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, isPlaying }) => {
+const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) => {
   const navigate = useNavigate();
   const [latestAudio, setLatestAudio] = useState<AudioItem | null>(null);
   const [recentAudios, setRecentAudios] = useState<AudioItem[]>([]);
-  const [recentVideos, setRecentVideos] = useState<VideoItem[]>([]);
   const [recentRelatos, setRecentRelatos] = useState<StoryItem[]>(() => {
     const cached = getCachedRelatos();
     if (cached && cached.length > 0) return cached;
@@ -34,8 +33,6 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, i
   const [heroIndex, setHeroIndex] = useState(0);
   const [loadedImages, setLoadedImages] = useState<number[]>([0]);
   const [novedadIndex, setNovedadIndex] = useState(0); // 0: Audio, 1: Relato
-  const [selectedMedia, setSelectedMedia] = useState<AudioItem | VideoItem | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(true);
 
   useEffect(() => {
@@ -64,15 +61,13 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, i
     const loadData = async () => {
       setLoadingData(true);
       try {
-        const [latest, audios, videos, relatos] = await Promise.all([
+        const [latest, audios, relatos] = await Promise.all([
           fetchLatestAudio(),
           fetchRecentAudios(6),
-          fetchRecentVideos(3),
           fetchRelatos()
         ]);
         setLatestAudio(latest);
         setRecentAudios(audios);
-        setRecentVideos(videos);
         setRecentRelatos(relatos);
       } catch (error) {
         console.error("Home fetch error", error);
@@ -91,14 +86,6 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, i
     window.addEventListener('audioPlayIncremented', handleIncremented);
     return () => window.removeEventListener('audioPlayIncremented', handleIncremented);
   }, []);
-
-  const openMedia = (item: AudioItem | VideoItem) => {
-    if ('interprete' in item) {
-      onVideoOpen?.(); 
-      setSelectedMedia(item);
-      setIsModalOpen(true);
-    } else onPlayAudio?.(item as AudioItem, recentAudios);
-  };
 
   const formatPlays = (num: number = 0) => {
     if (num < 1000) return num;
@@ -191,11 +178,11 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, i
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-vallenato-red transition-colors">Audios<br/>Históricos</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Joyas del folclor.</p>
                 </div>
-                <div onClick={() => navigate('/la-memoria-del-acordeon?tab=video')} className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-white/40 hover:bg-white/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
-                   <Video size={18} className="text-white mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
-                   <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-white transition-colors">Videoteca<br/>Inolvidable</h4>
-                   <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Presentaciones en vivo.</p>
-                </div>
+                <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-red/50 hover:bg-vallenato-red/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                   <Youtube size={18} className="text-white group-hover/card:text-vallenato-red mb-1.5 group-hover/card:scale-110 transition-all relative z-10" />
+                   <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-white transition-colors">Videoteca<br/>en YouTube</h4>
+                   <p className="text-gray-400 text-[8px] hidden xl:flex items-center gap-1 relative z-10 font-light leading-relaxed">Canal oficial <ExternalLink size={8} /></p>
+                </a>
                 <div onClick={() => navigate('/acerca-del-autor')} className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-[#3b82f6]/40 hover:bg-[#3b82f6]/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <User size={18} className="text-[#3b82f6] mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-[#3b82f6] transition-colors">Acerca<br/>del Autor</h4>
@@ -401,41 +388,52 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, onVideoOpen, currentAudioId, i
                 <h2 className="text-4xl md:text-5xl font-serif text-vallenato-blue mt-2 mb-2">Videoteca Histórica</h2>
                 <p className="text-gray-500 italic font-serif text-lg md:text-xl">Parrandas inolvidables y momentos capturados en el tiempo.</p>
              </div>
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
-                {recentVideos.map((item) => (
-                   <SpotlightCard key={item.id} onClick={() => openMedia(item)} className="bg-white rounded-[2.5rem] shadow-lg border border-gray-100 overflow-hidden flex flex-col group hover:shadow-museum transition-all duration-300 cursor-pointer transform hover:-translate-y-1 relative">
-                      <div className="absolute inset-0 texture-caja opacity-30 pointer-events-none"></div>
-                      <div className="aspect-video relative overflow-hidden bg-black">
-                        {item.thumbnail_url ? <img src={item.thumbnail_url} alt={item.titulo} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-80"/> : <div className="w-full h-full bg-vallenato-blue flex items-center justify-center relative"><Video size={48} className="text-white/50" /></div>}
-                        <div className="absolute top-4 left-4 z-10">
-                          {item.numero && (
-                            <div className="bg-vallenato-red text-white backdrop-blur-md px-2.5 py-1 rounded-full border border-vallenato-red/20 shadow-md">
-                               <span className="text-[10px] font-black uppercase tracking-widest text-white">#{item.numero}</span>
-                            </div>
-                          )}
-                        </div>
-                        <div className="absolute inset-0 flex items-center justify-center">
-                          <div className="bg-white/20 backdrop-blur-md p-6 rounded-full border border-white/50 group-hover:scale-110 transition-transform"><Play size={32} className="text-white fill-white" /></div>
-                        </div>
-                      </div>
-                      <div className="p-8 flex-grow relative z-10">
-                         <h3 className="text-2xl font-serif text-vallenato-blue font-bold mb-4 group-hover:text-vallenato-red transition-colors leading-tight">{item.titulo}</h3>
-                         <div className="space-y-1 mb-4">
-                            <p className="text-vallenato-mustard text-xs font-bold flex items-center gap-2 uppercase tracking-wide"><User size={14} /> {item.autor}</p>
-                            <p className="text-vallenato-red text-xs font-bold flex items-center gap-2 uppercase tracking-wide"><Mic2 size={14} /> {item.interprete}</p>
-                         </div>
-                         <div className="flex items-center gap-2 text-gray-400 text-[10px] uppercase font-bold tracking-widest"><Calendar size={12} /><span>{item.fecha_publicacion}</span></div>
-                      </div>
-                      <div className="mt-auto bg-vallenato-blue p-5 flex items-center justify-between group-hover:bg-vallenato-red transition-colors duration-300 relative z-10"><span className="text-white text-xs font-bold uppercase tracking-[0.2em]">Ver ahora</span><Play size={14} className="text-white fill-white" /></div>
-                   </SpotlightCard>
-                ))}
+             <div className="relative overflow-hidden bg-vallenato-dark rounded-[2.5rem] md:rounded-[3rem] p-8 md:p-14 shadow-2xl border border-white/10 group/youtube">
+                <div className="absolute inset-0 opacity-20 group-hover/youtube:opacity-30 transition-opacity duration-700 pointer-events-none">
+                   <img
+                     src="https://i.imgur.com/wIBYz82.jpeg"
+                     referrerPolicy="no-referrer"
+                     className="w-full h-full object-cover scale-105 group-hover/youtube:scale-110 transition-transform duration-[4s]"
+                     alt="Canal oficial Estampas Vallenatas en YouTube"
+                   />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-r from-vallenato-dark via-vallenato-dark/95 to-vallenato-dark/70 pointer-events-none"></div>
+                <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-14">
+                   <div className="w-28 h-28 md:w-44 md:h-44 rounded-full border-2 border-vallenato-mustard/40 overflow-hidden shadow-2xl flex-shrink-0 bg-vallenato-blue flex items-center justify-center group-hover/youtube:border-vallenato-red/60 transition-colors">
+                      <img
+                        src="https://i.imgur.com/wIBYz82.jpeg"
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover"
+                        alt="Estampas Vallenatas YouTube"
+                      />
+                   </div>
+                   <div className="flex-grow text-center md:text-left">
+                      <p className="inline-flex items-center gap-2 text-vallenato-mustard text-xs font-bold uppercase tracking-[0.2em] mb-3">
+                        <Youtube size={16} className="text-vallenato-red shrink-0" />
+                        <span>Archivo audiovisual oficial</span>
+                      </p>
+                      <h3 className="text-2xl md:text-4xl font-serif font-bold text-white mb-4 leading-tight text-balance">
+                        Reviva parrandas en nuestro canal de YouTube
+                      </h3>
+                      <p className="text-gray-300 font-serif italic text-sm md:text-base leading-relaxed max-w-2xl mb-8 mx-auto md:mx-0">
+                        Toda nuestra colección audiovisual y registros históricos se encuentran disponibles en nuestro canal oficial.
+                      </p>
+                      <a
+                        href={YOUTUBE_CHANNEL_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-3 bg-vallenato-red hover:bg-white text-white hover:text-vallenato-blue px-8 py-4 rounded-full font-bold uppercase text-xs tracking-[0.18em] transition-all duration-200 shadow-xl whitespace-nowrap group/btn"
+                      >
+                        <span>Explorar Videoteca en YouTube</span>
+                        <ExternalLink size={16} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                      </a>
+                   </div>
+                </div>
              </div>
-             <div className="flex justify-start"><Button variant="outline" onClick={() => window.open('https://www.youtube.com/@EstampasVallenatasColombia', '_blank', 'noopener,noreferrer')} className="group border-vallenato-mustard/30 bg-white">Ver más videos <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" /></Button></div>
          </div>
          </ScrollReveal>
       </section>
       </div>
-       <MediaModal item={selectedMedia} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 };

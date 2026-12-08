@@ -11,7 +11,7 @@ const CACHE_TTL = 30 * 60 * 1000;
 
 const getCacheKey = (base: string, limit: number, page: number, filters: any = {}) => {
   const filterStr = JSON.stringify(filters);
-  return `${base}_p${page}_l${limit}_f${filterStr}_v37`;
+  return `${base}_p${page}_l${limit}_f${filterStr}_v38`;
 };
 
 const memoryCache = new Map<string, string>();

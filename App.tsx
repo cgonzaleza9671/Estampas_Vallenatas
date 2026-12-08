@@ -60,8 +60,6 @@ const YouTubeFloatingInvite = ({ onClose, hasAudioPlaying }: { onClose: () => vo
 
 const AppContent: React.FC = () => {
   const location = useLocation();
-  const queryParams = new URLSearchParams(location.search);
-  const archiveTab = (queryParams.get('tab') as 'audio' | 'video') || 'audio';
 
   const [currentAudio, setCurrentAudio] = useState<AudioItem | null>(null);
   const [playlist, setPlaylist] = useState<AudioItem[]>([]);
@@ -138,11 +136,6 @@ const AppContent: React.FC = () => {
     }
   }, [isPlaying, currentAudio?.id]);
 
-  const handleVideoOpen = () => {
-    setIsPlaying(false);
-    if (audioRef.current) audioRef.current.pause();
-  };
-
   useEffect(() => {
     const handleTaleStart = () => { setIsPlaying(false); setIsTaleActive(true); };
     const handleTaleStop = () => setIsTaleActive(false);
@@ -205,8 +198,8 @@ const AppContent: React.FC = () => {
       {showYouTubeInvite && <YouTubeFloatingInvite onClose={closeYouTubeInvite} hasAudioPlaying={!!currentAudio} />}
       <main className={`flex-grow relative transition-all duration-300 ${currentAudio ? 'pb-32 md:pb-28' : 'pb-0'}`}>
         <Routes>
-          <Route path="/" element={<Home onPlayAudio={handlePlayAudio} onVideoOpen={handleVideoOpen} currentAudioId={currentAudio?.id} isPlaying={isPlaying} />} />
-          <Route path="/la-memoria-del-acordeon" element={<Archive initialTab={archiveTab} onPlayAudio={handlePlayAudio} onVideoOpen={handleVideoOpen} currentAudioId={currentAudio?.id} isPlaying={isPlaying} />} />
+          <Route path="/" element={<Home onPlayAudio={handlePlayAudio} currentAudioId={currentAudio?.id} isPlaying={isPlaying} />} />
+          <Route path="/la-memoria-del-acordeon" element={<Archive onPlayAudio={handlePlayAudio} currentAudioId={currentAudio?.id} isPlaying={isPlaying} />} />
           <Route path="/relatos-legendarios" element={<LegendaryTales />} />
           <Route path="/el-viaje-del-vallenato" element={<Journey />} />
           <Route path="/acerca-del-autor" element={<Bio />} />

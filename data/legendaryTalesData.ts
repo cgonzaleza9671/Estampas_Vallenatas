@@ -2,6 +2,16 @@ import { StoryItem } from "../types.ts";
 
 export const PRELOADED_LEGENDARY_TALES: StoryItem[] = [
   {
+    "id": 12,
+    "titulo": "Gustavo Gutiérrez Cabello",
+    "subtitulo": "El Flaco de Oro",
+    "fecha": "Diciembre 2026",
+    "imagen": "https://i.imgur.com/5yV63eD.jpeg",
+    "autor": "Álvaro González Pimienta",
+    "audio_url": "https://bptsqlqnllsgflwpbbru.supabase.co/storage/v1/object/public/Relatos/12.%20Gustavo%20Gutierrez%20Cabello.mp3",
+    "contenido": "Gustavo Gutiérrez Cabello - El Flaco de Oro\n\nLa música vallenata, desde sus orígenes y, por lo general, se caracterizó por ser eminentemente costumbrista. La narrativa predominaba entre los compositores de la época; sin embargo, los cantos románticos también tenían adecuada cabida.\n\nHacia el año 1963, el vallenato comenzó a mostrar una cara distinta, una faceta no explotada. La lírica inició su florecimiento y el promotor de esta nueva modalidad musical fue el reconocido Gustavo Gutiérrez. A tal punto que el sentimiento y la nostalgia se hicieron presentes en buena parte de sus composiciones. En este orden, el autor comenzó a suspirar distinto:\n\n“Cuando se quiere con todo el alma\nHay paz y calma en el corazón\nPero hay momentos en que esa calma\nSe torna en pena sin compasión”.\n\nDesde muchacho tuvo en la guitarra y en su acordeón piano a sus permanentes acompañantes. Inclusive, estos instrumentos le permitieron perfeccionar y adornar sus talentosas letras y melodías, así como conservar amistades inseparables, entre ellas las de Hugues Martínez, Carlitos Espeleta, Raúl Moncaleno, José Jorge Arregocés y el Quinqui. Era una etapa de la vida en la que predominaban los boleros y las rancheras. Las tertulias en la residencia de Carmen Montero se convirtieron en el centro de atención de la plaza Alfonso López.\n\nCuando se le despertó la vena de la inspiración por la música vallenata, sus obras se convirtieron en un acopio de nostalgia y la lírica fue adquiriendo importancia gracias a la inteligencia de Gustavo Gutiérrez.\n\nEste compositor, por otro lado, se desempeñó como director de la Oficina Departamental de Turismo y, como tal, tuvo a su cargo la dirección y organización de cuatro festivales vallenatos.\n\nEn el año 1969 se estableció el concurso de la Canción Inédita y le correspondió ocupar el primer lugar con el paseo “Rumores de Viejas Voces”. La final del evento tuvo como epicentro el frondoso palo de mango ubicado en la plaza Alfonso López. Gustavo, con su acordeón piano, estuvo acompañado por Ángel Fontanilla y Santander Díaz. Volvió a concursar en el año 1982 con el paseo “Paisaje de Sol”, ocupando nuevamente el primer lugar.\n\nComo buen artista, hizo lo que a muchos les ha costado: decidió retirarse de la composición y de los prolongados viajes. Sus presentaciones públicas han quedado reducidas a algunos eventos sociales. De esa manera, su vida transcurre en un ambiente netamente familiar, rodeado por su esposa e hijos. Sin embargo, sus melodías permanecen, dejando una huella inmortal:\n\n“Tierra de paz y de esplendor\nTe brindo esta humilde canción\nInspirada por el amor,\nViva mi Valle y su folclor”.\n\n\n\n\n"
+  },
+  {
     "id": 11,
     "titulo": "Abel Antonio Villa",
     "subtitulo": "El Padre del Acordeón",

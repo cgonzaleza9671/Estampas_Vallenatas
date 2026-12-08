@@ -1,31 +1,26 @@
 
 import React, { useEffect, useState, useMemo, useCallback } from 'react';
-import { fetchAudios, fetchVideos, fetchAudioFilters, fetchVideoFilters } from '../../services/supabaseClient.ts';
-import { AudioItem, VideoItem } from '../../types.ts';
-import MediaModal from '../MediaModal.tsx';
+import { fetchAudios, fetchAudioFilters } from '../../services/supabaseClient.ts';
+import { AudioItem } from '../../types.ts';
 import Button from '../Button.tsx';
 import ScrollReveal from '../ScrollReveal.tsx';
 import SegmentedControl from '../SegmentedControl.tsx';
 import SpotlightCard from '../SpotlightCard.tsx';
 import AudioEqualizer from '../AudioEqualizer.tsx';
-import { Music, Video, Loader2, AlertCircle, RefreshCw, Play, Pause, Search, LayoutGrid, List, User, Mic2, ListMusic, Calendar, ChevronDown, ChevronRight, X, ExternalLink, Youtube, Info, Disc, Headphones, PenTool } from 'lucide-react';
+import { Music, Loader2, AlertCircle, RefreshCw, Play, Pause, Search, LayoutGrid, List, User, Mic2, ListMusic, ChevronDown, X, ExternalLink, Youtube, Info, Disc, Headphones, PenTool } from 'lucide-react';
 
 interface ArchiveProps {
-  initialTab?: 'audio' | 'video';
   onPlayAudio?: (audio: AudioItem, list?: AudioItem[]) => void;
-  onVideoOpen?: () => void;
   currentAudioId?: number;
   isPlaying?: boolean;
 }
 
 const AUDIO_LIMIT = 15;
-const VIDEO_LIMIT = 4;
+const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@EstampasVallenatasColombia';
 
-const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, onVideoOpen, currentAudioId, isPlaying }) => {
-  const [activeTab, setActiveTab] = useState<'audio' | 'video'>(initialTab);
+const Archive: React.FC<ArchiveProps> = ({ onPlayAudio, currentAudioId, isPlaying }) => {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [audios, setAudios] = useState<AudioItem[]>([]);
-  const [videos, setVideos] = useState<VideoItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState(false);
@@ -36,8 +31,6 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
   const [selectedAudioAuthor, setSelectedAudioAuthor] = useState('All'); 
   const [selectedAudioSinger, setSelectedAudioSinger] = useState('All'); 
   const [selectedAudioAccordion, setSelectedAudioAccordion] = useState('All'); 
-  const [selectedVideoAuthor, setSelectedVideoAuthor] = useState('All'); 
-  const [selectedVideoInterpreter, setSelectedVideoInterpreter] = useState('All'); 
 
   // Opciones de filtros
   const [filterOptions, setFilterOptions] = useState<{
@@ -47,33 +40,18 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
     topAudioSingers: string[];
     audioAccordions: string[];
     topAudioAccordions: string[];
-    videoAuthors: string[];
-    topVideoAuthors: string[];
-    videoInterpreters: string[];
-    topVideoInterpreters: string[];
   }>({
     audioAuthors: [],
     topAudioAuthors: [],
     audioSingers: [],
     topAudioSingers: [],
     audioAccordions: [],
-    topAudioAccordions: [],
-    videoAuthors: [],
-    topVideoAuthors: [],
-    videoInterpreters: [],
-    topVideoInterpreters: []
+    topAudioAccordions: []
   });
 
   // Paginación
   const [audioPage, setAudioPage] = useState(0);
-  const [videoPage, setVideoPage] = useState(0);
   const [hasMoreAudios, setHasMoreAudios] = useState(true);
-  const [hasMoreVideos, setHasMoreVideos] = useState(false);
-
-  const [selectedVideo, setSelectedVideo] = useState<VideoItem | null>(null);
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  useEffect(() => { setActiveTab(initialTab); }, [initialTab]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(searchQuery), 500);
@@ -83,21 +61,14 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
   useEffect(() => {
     const loadFilters = async () => {
       try {
-        const [audioFilters, videoFilters] = await Promise.all([
-          fetchAudioFilters(),
-          fetchVideoFilters()
-        ]);
+        const audioFilters = await fetchAudioFilters();
         setFilterOptions({
           audioAuthors: audioFilters.authors,
           topAudioAuthors: audioFilters.topAuthors,
           audioSingers: audioFilters.singers,
           topAudioSingers: audioFilters.topSingers,
           audioAccordions: audioFilters.accordions,
-          topAudioAccordions: audioFilters.topAccordions,
-          videoAuthors: videoFilters.authors,
-          topVideoAuthors: videoFilters.topAuthors,
-          videoInterpreters: videoFilters.interpreters,
-          topVideoInterpreters: videoFilters.topInterpreters
+          topAudioAccordions: audioFilters.topAccordions
         });
       } catch (e) {
         console.error("Error loading filters", e);
@@ -115,36 +86,27 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
     }
 
     try {
-      if (activeTab === 'audio') {
-        const page = isReset ? 0 : audioPage + 1;
-        const fetched = await fetchAudios(page, AUDIO_LIMIT, {
-          search: debouncedSearch,
-          author: selectedAudioAuthor,
-          singer: selectedAudioSinger,
-          accordion: selectedAudioAccordion
-        });
-        setAudios(prev => isReset ? fetched : [...prev, ...fetched]);
-        setHasMoreAudios(fetched.length === AUDIO_LIMIT);
-        setAudioPage(page);
-      } else {
-        if (isReset) {
-          const fetched = await fetchVideos(0, VIDEO_LIMIT, { search: debouncedSearch, author: selectedVideoAuthor, interpreter: selectedVideoInterpreter });
-          setVideos(fetched);
-          setHasMoreVideos(false);
-          setVideoPage(0);
-        }
-      }
+      const page = isReset ? 0 : audioPage + 1;
+      const fetched = await fetchAudios(page, AUDIO_LIMIT, {
+        search: debouncedSearch,
+        author: selectedAudioAuthor,
+        singer: selectedAudioSinger,
+        accordion: selectedAudioAccordion
+      });
+      setAudios(prev => isReset ? fetched : [...prev, ...fetched]);
+      setHasMoreAudios(fetched.length === AUDIO_LIMIT);
+      setAudioPage(page);
     } catch (e) {
       setError(true);
     } finally {
       setLoading(false);
       setLoadingMore(false);
     }
-  }, [activeTab, debouncedSearch, selectedAudioAuthor, selectedAudioSinger, selectedAudioAccordion, selectedVideoAuthor, selectedVideoInterpreter, audioPage, videoPage]);
+  }, [debouncedSearch, selectedAudioAuthor, selectedAudioSinger, selectedAudioAccordion, audioPage]);
 
   useEffect(() => {
     loadData(true);
-  }, [activeTab, debouncedSearch, selectedAudioAuthor, selectedAudioSinger, selectedAudioAccordion, selectedVideoAuthor, selectedVideoInterpreter]);
+  }, [debouncedSearch, selectedAudioAuthor, selectedAudioSinger, selectedAudioAccordion]);
 
   // Actualizar contador localmente cuando se emite el evento global para evitar un refetch completo
   useEffect(() => {
@@ -157,7 +119,7 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
   }, []);
 
   const handleLoadMore = () => {
-    if (!loadingMore && !loading && activeTab === 'audio') loadData(false);
+    if (!loadingMore && !loading) loadData(false);
   };
 
   const toTitleCase = (str: string) => {
@@ -187,11 +149,9 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
     setSelectedAudioAuthor('All');
     setSelectedAudioSinger('All');
     setSelectedAudioAccordion('All');
-    setSelectedVideoAuthor('All');
-    setSelectedVideoInterpreter('All');
   };
 
-  const hasActiveFilters = searchQuery !== '' || selectedAudioAuthor !== 'All' || selectedAudioSinger !== 'All' || selectedAudioAccordion !== 'All' || selectedVideoAuthor !== 'All' || selectedVideoInterpreter !== 'All';
+  const hasActiveFilters = searchQuery !== '' || selectedAudioAuthor !== 'All' || selectedAudioSinger !== 'All' || selectedAudioAccordion !== 'All';
 
   return (
     <div className="min-h-screen bg-vallenato-beige pt-8 pb-32 animate-fade-in-up">
@@ -202,21 +162,6 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
           <p className="text-gray-600 max-w-2xl mx-auto font-serif italic text-base md:text-lg">Explore la fonoteca más completa del folclor vallenato tradicional.</p>
         </div>
 
-        <div className="flex justify-center mb-12">
-          <SegmentedControl<'audio' | 'video'>
-            options={[
-              { value: 'audio', label: 'Audios', icon: <Music size={16} /> },
-              { value: 'video', label: 'Videos', icon: <Video size={16} /> },
-            ]}
-            value={activeTab}
-            onChange={(tab) => {
-              setActiveTab(tab);
-              resetFilters();
-            }}
-            layoutId="archive-media-tabs"
-            size="md"
-          />
-        </div>
         <div className="bg-white rounded-[2.5rem] p-6 md:p-8 shadow-museum mb-10 border border-vallenato-mustard/10 max-w-7xl mx-auto">
            <div className="flex flex-col gap-6">
               <div className="flex flex-col md:flex-row gap-4 items-center w-full">
@@ -229,8 +174,7 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
                   <X size={16} /> Limpiar filtros
                 </button>
               </div>
-              {activeTab === 'audio' ? (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   <div className="flex flex-col gap-3">
                     <select className="w-full px-4 py-4 rounded-2xl bg-gray-50 border-2 border-transparent focus:border-vallenato-mustard focus:bg-white focus:outline-none transition-all text-xs font-bold tracking-tight cursor-pointer" value={selectedAudioAuthor} onChange={(e) => setSelectedAudioAuthor(e.target.value)}>
                         <option value="All">Todos los autores</option>
@@ -268,34 +212,6 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
                     </div>
                   </div>
                 </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="flex flex-col gap-3">
-                    <select className="w-full px-4 py-4 rounded-2xl bg-gray-50 border-2 border-transparent focus:border-vallenato-mustard focus:bg-white focus:outline-none transition-all text-xs font-bold tracking-tight cursor-pointer" value={selectedVideoAuthor} onChange={(e) => setSelectedVideoAuthor(e.target.value)}>
-                        <option value="All">Todos los autores</option>
-                        {filterOptions.videoAuthors.map(a => <option key={a} value={a}>{toTitleCase(a)}</option>)}
-                    </select>
-                    <div className="flex flex-wrap gap-2 px-1">
-                      <span className="text-[9px] uppercase font-bold text-gray-400 self-center tracking-widest flex items-center gap-1"><PenTool size={10} /> Populares:</span>
-                      {filterOptions.topVideoAuthors.map(a => (
-                        <button key={a} onClick={() => setSelectedVideoAuthor(selectedVideoAuthor === a ? 'All' : a)} className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all duration-300 ${selectedVideoAuthor === a ? 'bg-vallenato-mustard text-vallenato-blue shadow-sm' : 'bg-gray-50 text-gray-500 hover:bg-gray-100'}`}>{toTitleCase(a)}</button>
-                      ))}
-                    </div>
-                  </div>
-                  <div className="flex flex-col gap-3">
-                    <select className="w-full px-4 py-4 rounded-2xl bg-gray-50 border-2 border-transparent focus:border-vallenato-mustard focus:bg-white focus:outline-none transition-all text-xs font-bold tracking-tight cursor-pointer" value={selectedVideoInterpreter} onChange={(e) => setSelectedVideoInterpreter(e.target.value)}>
-                        <option value="All">Todos los intérpretes</option>
-                        {filterOptions.videoInterpreters.map(i => <option key={i} value={i}>{toTitleCase(i)}</option>)}
-                    </select>
-                    <div className="flex flex-wrap gap-2 px-1">
-                      <span className="text-[9px] uppercase font-bold text-gray-400 self-center tracking-widest flex items-center gap-1"><Mic2 size={10} /> Populares:</span>
-                      {filterOptions.topVideoInterpreters.map(a => (
-                        <button key={a} onClick={() => setSelectedVideoInterpreter(selectedVideoInterpreter === a ? 'All' : a)} className={`px-2 py-1 rounded-md text-[10px] font-bold transition-all duration-300 ${selectedVideoInterpreter === a ? 'bg-vallenato-blue text-white shadow-sm' : 'bg-gray-50 text-gray-500 hover:bg-gray-100'}`}>{toTitleCase(a)}</button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
            </div>
         </div>
         {loading ? (
@@ -314,7 +230,6 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
            </div>
         ) : (
           <div className="max-w-7xl mx-auto">
-            {activeTab === 'audio' ? (
               <div className="space-y-12">
                 <div className="flex justify-end items-center px-4 border-b border-vallenato-mustard/20 pb-4 gap-4">
                   <SegmentedControl<'grid' | 'list'>
@@ -503,80 +418,60 @@ const Archive: React.FC<ArchiveProps> = ({ initialTab = 'audio', onPlayAudio, on
                   </>
                 )}
               </div>
-            ) : (
-              <div className="space-y-16">
-                <div className="grid gap-10 grid-cols-1 md:grid-cols-2">
-                  {videos.length === 0 ? (
-                    <div className="col-span-full text-center py-20 bg-white/30 rounded-3xl border-2 border-dashed border-vallenato-mustard/20">
-                      <Video size={48} className="mx-auto mb-4 text-vallenato-blue/20" />
-                      <p className="font-serif italic text-gray-400">No se encontraron videos con esos criterios...</p>
-                      <button onClick={resetFilters} className="mt-4 text-vallenato-red font-bold text-xs uppercase tracking-widest hover:underline">Limpiar filtros</button>
-                    </div>
-                  ) : (
-                    videos.map((item) => (
-                      <ScrollReveal key={item.id} delay={0.1}>
-                      <SpotlightCard className="bg-white rounded-[3rem] overflow-hidden shadow-sm hover:shadow-gold transition-all duration-500 cursor-pointer group relative border border-white" onClick={() => { onVideoOpen?.(); setSelectedVideo(item); setIsModalOpen(true); }}>
-                        <div className="aspect-video relative overflow-hidden bg-black">
-                            {item.thumbnail_url && <img src={item.thumbnail_url} className="w-full h-full object-cover opacity-70 group-hover:scale-110 transition-transform duration-[2s]" alt={item.titulo} loading="lazy" />}
-                            <div className="absolute inset-0 bg-gradient-to-t from-vallenato-blue/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                            <div className="absolute top-4 left-4 z-10 opacity-100 transition-opacity duration-500">
-                              {item.numero && (
-                                <div className="bg-vallenato-red text-white backdrop-blur-md px-2.5 py-1 rounded-full border border-vallenato-red/20 shadow-md">
-                                   <span className="text-[10px] font-black uppercase tracking-widest text-white">#{item.numero}</span>
-                                </div>
-                              )}
-                            </div>
-                            <div className="absolute inset-0 flex items-center justify-center">
-                              <div className="bg-white/20 backdrop-blur-xl p-8 rounded-full border border-white/40 shadow-2xl transform group-hover:scale-125 transition-transform duration-500"><Play size={48} className="text-white fill-white" /></div>
-                            </div>
-                        </div>
-                        <div className="p-10">
-                            <div className="flex items-center gap-4 mb-4">
-                              <div className="bg-vallenato-red h-1.5 w-16 rounded-full"></div>
-                              <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-vallenato-red">Estampas Vallenatas</span>
-                            </div>
-                            <h3 className="text-3xl font-serif text-vallenato-blue font-bold mb-6 group-hover:text-vallenato-red transition-colors leading-tight">{item.titulo}</h3>
-                            <div className="grid grid-cols-2 gap-6">
-                              <div className="flex flex-col gap-2">
-                                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Autor</span>
-                                  <div className="flex items-center gap-3"><User size={14} className="text-vallenato-mustard" /><span className="text-sm font-bold text-vallenato-blue truncate">{item.autor}</span></div>
-                              </div>
-                              <div className="flex flex-col gap-2">
-                                  <span className="text-[10px] uppercase font-bold text-gray-400 tracking-wider">Intérprete</span>
-                                  <div className="flex items-center gap-3"><Mic2 size={14} className="text-vallenato-red" /><span className="text-sm font-bold text-vallenato-blue truncate">{item.interprete}</span></div>
-                              </div>
-                            </div>
-                        </div>
-                      </SpotlightCard>
-                      </ScrollReveal>
-                    ))
-                  )}
-                </div>
-                <div className="relative overflow-hidden bg-vallenato-dark rounded-[3rem] p-8 md:p-16 shadow-2xl group/youtube">
-                   <div className="absolute inset-0 opacity-20 group-hover/youtube:opacity-30 transition-opacity duration-700"><img src="https://i.imgur.com/wIBYz82.jpeg" className="w-full h-full object-cover scale-110 group-hover/youtube:scale-125 transition-transform duration-10000" alt="Estampas Vallenatas Canal" /></div>
-                   <div className="absolute inset-0 bg-gradient-to-r from-vallenato-dark via-vallenato-dark/90 to-transparent"></div>
-                   <div className="relative z-10 flex flex-col md:flex-row items-center gap-10 md:gap-16">
-                      <div className="w-32 h-32 md:w-48 md:h-48 rounded-full border-4 border-vallenato-mustard/30 overflow-hidden shadow-2xl flex-shrink-0 group-hover/youtube:border-vallenato-red/50 transition-colors"><img src="https://i.imgur.com/wIBYz82.jpeg" className="w-full h-full object-cover" alt="Avatar Canal" /></div>
-                      <div className="flex-grow text-center md:text-left">
-                         <div className="inline-flex items-center gap-2 bg-vallenato-red/20 px-4 py-1.5 rounded-full mb-6 border border-vallenato-red/30"><Youtube size={14} className="text-vallenato-red" /><span className="text-vallenato-red text-[10px] font-black uppercase tracking-[0.2em]">Archivo audiovisual completo</span></div>
-                         <h2 className="text-3xl md:text-5xl font-serif font-bold text-white mb-6 leading-tight">¿Quiere ver más videos? <br className="hidden md:block" /> <span className="text-vallenato-mustard">Explore nuestro canal oficial de YouTube</span></h2>
-                         <a href="https://www.youtube.com/@EstampasVallenatasColombia" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-4 bg-vallenato-red hover:bg-white text-white hover:text-vallenato-blue px-10 py-4 rounded-full font-bold uppercase text-xs tracking-[0.2em] transition-all shadow-xl hover:shadow-red-500/20 group/btn">Visitar canal de YouTube <ExternalLink size={16} className="group-hover/btn:translate-x-1 group-hover/btn:-translate-y-1 transition-transform" /></a>
-                      </div>
-                   </div>
-                </div>
-              </div>
-            )}
-            {activeTab === 'audio' && hasMoreAudios && !loading && (
+            {hasMoreAudios && !loading && (
               <div className="flex justify-center pt-16">
                  <Button variant="outline" onClick={handleLoadMore} disabled={loadingMore} className="min-w-[240px] border-vallenato-mustard/30 hover:border-vallenato-mustard">
                    {loadingMore ? <span className="flex items-center gap-3"><Loader2 size={20} className="animate-spin" /> Cargando más...</span> : <span className="flex items-center gap-3">Explorar más estampas <ChevronDown size={20} /></span>}
                  </Button>
               </div>
             )}
+
+            {/* Acceso minimalista al archivo audiovisual en YouTube */}
+            <div className="mt-20 relative overflow-hidden bg-vallenato-dark rounded-[2.5rem] md:rounded-[3rem] p-8 md:p-14 shadow-2xl border border-white/10 group/youtube">
+               <div className="absolute inset-0 opacity-20 group-hover/youtube:opacity-30 transition-opacity duration-700 pointer-events-none">
+                  <img
+                    src="https://i.imgur.com/wIBYz82.jpeg"
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover scale-110 group-hover/youtube:scale-125 transition-transform duration-10000"
+                    alt="Estampas Vallenatas Canal de YouTube"
+                  />
+               </div>
+               <div className="absolute inset-0 bg-gradient-to-r from-vallenato-dark via-vallenato-dark/90 to-vallenato-dark/60 pointer-events-none"></div>
+               <div className="relative z-10 flex flex-col md:flex-row items-center gap-8 md:gap-14">
+                  <div className="w-28 h-28 md:w-40 md:h-40 rounded-full border-2 border-vallenato-mustard/40 overflow-hidden shadow-2xl flex-shrink-0 bg-vallenato-blue group-hover/youtube:border-vallenato-red/60 transition-colors">
+                     <img
+                       src="https://i.imgur.com/wIBYz82.jpeg"
+                       referrerPolicy="no-referrer"
+                       className="w-full h-full object-cover"
+                       alt="Avatar Canal Estampas Vallenatas"
+                     />
+                  </div>
+                  <div className="flex-grow text-center md:text-left">
+                     <p className="inline-flex items-center gap-2 text-vallenato-mustard text-xs font-bold uppercase tracking-[0.2em] mb-3">
+                       <Youtube size={16} className="text-vallenato-red shrink-0" />
+                       <span>Archivo audiovisual completo</span>
+                     </p>
+                     <h2 className="text-2xl md:text-4xl font-serif font-bold text-white mb-4 leading-tight text-balance">
+                       ¿Busca registros en video? Explore nuestra Videoteca en YouTube
+                     </h2>
+                     <p className="text-gray-300 font-serif italic text-sm md:text-base max-w-2xl mb-7 mx-auto md:mx-0">
+                       Parrandas históricas y presentaciones en vivo del folclor vallenato disponibles en nuestro canal oficial.
+                     </p>
+                     <a
+                       href={YOUTUBE_CHANNEL_URL}
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       className="inline-flex items-center gap-3 bg-vallenato-red hover:bg-white text-white hover:text-vallenato-blue px-8 py-4 rounded-full font-bold uppercase text-xs tracking-[0.18em] transition-all duration-200 shadow-xl whitespace-nowrap group/btn"
+                     >
+                       <span>Visitar canal de YouTube</span>
+                       <ExternalLink size={16} className="group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-transform" />
+                     </a>
+                  </div>
+               </div>
+            </div>
           </div>
         )}
       </div>
-      <MediaModal item={selectedVideo} isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
     </div>
   );
 };
