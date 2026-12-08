@@ -13,6 +13,21 @@ const normalizeTitle = (value: string) =>
 
 // Marcas de tiempo de alta precisión sincronizadas a 1x.
 const STORY_TIMESTAMPS: Record<string, number[]> = {
+  "Carlos Huertas": [
+    0.0,   // Párrafo 1: 0:00:00 - 0:03:00
+    4.0,   // Párrafo 2: 0:04:00 - 0:20:00
+    21.0,  // Párrafo 3: 0:21:00 - 0:38:00
+    39.0,  // Párrafo 4: 0:39:00 - 1:13:00
+    74.0,  // Párrafo 5: 1:14:00 - 1:34:00
+    95.0,  // Párrafo 6: 1:35:00 - 2:02:00
+    123.0, // Párrafo 7: 2:03:00 - 2:23:00
+    144.0, // Párrafo 8: 2:24:00 - 2:55:00
+    176.0, // Párrafo 9: 2:56:00 - 3:34:00
+    215.0, // Párrafo 10: 3:35:00 - 3:51:00
+    232.0, // Párrafo 11: 3:52:00 - 4:14:00
+    256.0, // Párrafo 12: 4:16:00 - 4:25:00
+    265.0  // Párrafo 13: 4:25:00 - fin del audio
+  ],
   "Gustavo Gutiérrez Cabello": [
     0.0,   // Párrafo 1: 0:00:00 - 0:03:00
     4.0,   // Párrafo 2: 0:04:00 - 0:18:00
@@ -800,13 +815,10 @@ const LegendaryTales: React.FC = () => {
               <div className="p-8 flex-grow flex flex-col justify-between">
                  <div>
                     <h2 className="text-2xl font-serif text-vallenato-blue font-bold mb-3 group-hover:text-vallenato-red transition-colors leading-tight">{story.titulo}</h2>
-                    <div className="w-8 h-0.5 bg-vallenato-mustard mb-4 opacity-50"></div>
-                    <div className="relative mb-6 pl-6 py-4.5 pr-5 bg-vallenato-beige/20 border-l-4 border-vallenato-mustard rounded-r-[1.5rem] shadow-[inset_1px_1px_5px_rgba(234,170,0,0.05)] transition-all duration-500 group-hover:bg-vallenato-mustard/[0.08]">
-                       <Quote className="absolute right-4 bottom-3 text-vallenato-mustard/10 pointer-events-none transform rotate-180 transition-transform duration-700 group-hover:scale-110 group-hover:text-vallenato-mustard/15" size={28} fill="currentColor" />
-                       <p className="text-vallenato-blue font-serif italic text-[15px] md:text-[16px] leading-relaxed line-clamp-[6] relative z-10 font-medium">
-                         {story.subtitulo}
-                       </p>
-                    </div>
+                    <div className="w-10 h-px bg-vallenato-mustard/70 mb-5"></div>
+                    <p className="text-[#10345B] font-serif italic font-normal text-[19px] md:text-[22px] leading-snug tracking-tight text-balance mb-6 transition-colors duration-300">
+                      {story.subtitulo}
+                    </p>
                  </div>
 
                  <div className="mt-auto pt-4 border-t border-gray-50">

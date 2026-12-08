@@ -6,7 +6,7 @@ interface TypewriterHeroTextProps {
 
 export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = false }) => {
   const line1Full = "Hemos llegado ya a";
-  const line2aFull = "+120 canciones";
+  const line2aFull = "+140 canciones";
   const line2bFull = "y +10 relatos legendarios";
   const line3Full = "joyas de nuestra memoria vallenata";
 
@@ -135,7 +135,7 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
           }`}
         />
 
-        {/* Línea 2a: "+120 canciones" */}
+        {/* Línea 2a: "+140 canciones" */}
         <div className="relative min-h-[2.4rem] sm:min-h-[3rem] md:min-h-[3.8rem] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-none px-4">
           <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-[#FFD700] to-[#EAAA00] drop-shadow-[0_2px_15px_rgba(234,170,0,0.6)]">
             {renderLine2a(line2aCount)}
