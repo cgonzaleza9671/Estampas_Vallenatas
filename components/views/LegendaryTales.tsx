@@ -258,7 +258,11 @@ const LegendaryTales: React.FC = () => {
 
   const paragraphs = useMemo(() => {
     if (!selectedStory) return [];
-    return selectedStory.contenido.split(/\n\s*\n/).filter(p => p.trim());
+    return selectedStory.contenido
+      .replace(/\r\n/g, '\n')
+      .split(/\n\s*\n/)
+      .map(p => p.trim())
+      .filter(Boolean);
   }, [selectedStory]);
 
   const timestamps = useMemo(() => {
@@ -615,7 +619,7 @@ const LegendaryTales: React.FC = () => {
                       </div>
                       
                       <div className="flex-grow">
-                        <p className={`font-serif text-base md:text-lg leading-relaxed text-justify transition-colors duration-1000 ${isReadable ? 'text-white font-medium' : 'text-white/30'}`}>
+                        <p className={`font-serif text-base md:text-lg leading-relaxed whitespace-pre-line ${para.includes('\n') ? 'text-left' : 'text-justify'} transition-colors duration-1000 ${isReadable ? 'text-white font-medium' : 'text-white/30'}`}>
                           {idx === 0 && (
                             <span className="text-3xl md:text-4xl font-bold text-vallenato-mustard float-left mr-2.5 -mt-1 leading-none">
                               {para.charAt(0)}
