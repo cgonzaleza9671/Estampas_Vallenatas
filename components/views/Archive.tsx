@@ -157,7 +157,7 @@ const Archive: React.FC<ArchiveProps> = ({ onPlayAudio, currentAudioId, isPlayin
     <div className="min-h-screen bg-vallenato-beige pt-8 pb-32 animate-fade-in-up">
       <div className="container mx-auto px-4 md:px-6">
         <div className="text-center mb-12">
-          <span className="text-vallenato-red font-bold uppercase tracking-widest text-[10px] md:text-xs">Museo Digital Estampas Vallenatas</span>
+          <span className="text-vallenato-red font-bold uppercase tracking-widest text-[10px] md:text-xs">Estampas Vallenatas</span>
           <h1 className="text-4xl md:text-6xl font-serif text-vallenato-blue mb-4 font-bold tracking-tight">La Memoria del Acordeón</h1>
           <p className="text-gray-600 max-w-2xl mx-auto font-serif italic text-base md:text-lg">Explore la fonoteca más completa del folclor vallenato tradicional.</p>
         </div>

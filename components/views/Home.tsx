@@ -1,7 +1,7 @@
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AudioItem, StoryItem } from '../../types.ts';
 import { HERO_GALLERY, LEGENDARY_TALES } from '../../constants.ts';
 import Button from '../Button.tsx';
@@ -14,6 +14,141 @@ import SpotlightCard from '../SpotlightCard.tsx';
 import AudioEqualizer from '../AudioEqualizer.tsx';
 
 const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@EstampasVallenatasColombia';
+
+const HORIZONTAL_THREAD_PATH = 'M 2,16 C 54,2 98,30 158,15 C 218,0 264,28 318,16';
+const VERTICAL_THREAD_PATH = 'M 14,1 C 22,7 6,15 14,23';
+
+const CurvedGoldenThread: React.FC = () => {
+  const id = useId().replace(/:/g, '');
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="hidden sm:flex items-center flex-[1_0_44px] ml-4 mr-2 h-8 relative select-none pointer-events-none"
+    >
+      <svg
+        viewBox="0 0 320 32"
+        preserveAspectRatio="none"
+        className="w-full h-full overflow-visible"
+        fill="none"
+      >
+        <defs>
+          <linearGradient id={`thread-base-${id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#EAAA00" stopOpacity="0.04" />
+            <stop offset="30%" stopColor="#EAAA00" stopOpacity="0.32" />
+            <stop offset="85%" stopColor="#FFD700" stopOpacity="0.6" />
+            <stop offset="100%" stopColor="#FFE885" stopOpacity="0.8" />
+          </linearGradient>
+          <linearGradient id={`thread-glow-${id}`} x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="#FFD700" stopOpacity="0.2" />
+            <stop offset="55%" stopColor="#FFE885" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="1" />
+          </linearGradient>
+          <filter id={`thread-blur-${id}`} x="-10%" y="-80%" width="120%" height="260%">
+            <feGaussianBlur stdDeviation="1.6" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+
+        <path
+          d={HORIZONTAL_THREAD_PATH}
+          stroke={`url(#thread-base-${id})`}
+          strokeWidth="3.5"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+          opacity="0.22"
+        />
+        <path
+          d={HORIZONTAL_THREAD_PATH}
+          stroke={`url(#thread-base-${id})`}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+
+        {!reduceMotion && (
+          <motion.path
+            d={HORIZONTAL_THREAD_PATH}
+            stroke={`url(#thread-glow-${id})`}
+            strokeWidth="2"
+            strokeLinecap="round"
+            vectorEffect="non-scaling-stroke"
+            filter={`url(#thread-blur-${id})`}
+            initial={{ pathLength: 0.28, pathOffset: -0.28, opacity: 0 }}
+            animate={{
+              pathOffset: [-0.28, 1],
+              opacity: [0, 1, 1, 0],
+            }}
+            transition={{
+              duration: 2.8,
+              repeat: Infinity,
+              repeatDelay: 0.7,
+              ease: [0.42, 0, 0.25, 1],
+            }}
+          />
+        )}
+      </svg>
+
+      <motion.span
+        className="w-1.5 h-1.5 rounded-full bg-[#FFE885] shadow-[0_0_8px_rgba(255,215,0,0.95)] flex-shrink-0 -ml-0.5"
+        animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3], scale: [0.85, 1.35, 0.85] }}
+        transition={reduceMotion ? undefined : { duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 2.1 }}
+      />
+    </div>
+  );
+};
+
+const VerticalGoldenThread: React.FC = () => {
+  const id = useId().replace(/:/g, '');
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div
+      aria-hidden="true"
+      className="sm:hidden flex flex-col items-center -my-1.5 pointer-events-none select-none"
+    >
+      <svg viewBox="0 0 28 24" className="w-7 h-5 overflow-visible" fill="none">
+        <defs>
+          <linearGradient id={`vthread-base-${id}`} x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stopColor="#EAAA00" stopOpacity="0.1" />
+            <stop offset="70%" stopColor="#FFD700" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFE885" stopOpacity="0.85" />
+          </linearGradient>
+        </defs>
+        <path
+          d={VERTICAL_THREAD_PATH}
+          stroke={`url(#vthread-base-${id})`}
+          strokeWidth="1.25"
+          strokeLinecap="round"
+        />
+        {!reduceMotion && (
+          <motion.path
+            d={VERTICAL_THREAD_PATH}
+            stroke="#FFF2B2"
+            strokeWidth="2"
+            strokeLinecap="round"
+            initial={{ pathLength: 0.38, pathOffset: -0.38, opacity: 0 }}
+            animate={{
+              pathOffset: [-0.38, 1],
+              opacity: [0, 1, 1, 0],
+            }}
+            transition={{
+              duration: 2.4,
+              repeat: Infinity,
+              repeatDelay: 0.8,
+              ease: [0.42, 0, 0.25, 1],
+            }}
+          />
+        )}
+      </svg>
+      <span className="w-1 h-1 rounded-full bg-[#FFE885] shadow-[0_0_6px_rgba(255,215,0,0.9)] -mt-0.5" />
+    </div>
+  );
+};
 
 interface HomeProps {
   onPlayAudio?: (audio: AudioItem, list?: AudioItem[]) => void;
@@ -98,41 +233,53 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) =
   return (
     <div className="animate-fade-in-up relative">
       {!loadingData && (latestAudio || latestRelato) && (
-        <div className="bg-vallenato-blue text-white relative overflow-hidden border-b border-white/10 min-h-[70px] flex items-center">
+        <div className="bg-vallenato-blue text-white relative overflow-hidden border-b border-white/10 min-h-[88px] sm:min-h-[76px] flex items-center">
            <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
-           <div className="container mx-auto px-6 py-4 md:py-3 relative z-10">
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-5 md:gap-10 transition-all duration-700">
+           <div className="container mx-auto px-4 sm:px-6 py-3.5 md:py-3 relative z-10">
+              <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-2">
                 {novedadIndex === 0 && latestAudio ? (
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-5 md:gap-10 w-full animate-fade-in">
-                    <div className="flex items-center gap-3 max-w-2xl">
-                       <div className="bg-vallenato-mustard p-1.5 rounded-full animate-pulse flex-shrink-0"><AccordionPlayIcon size={16} className="text-vallenato-blue" /></div>
-                       <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2 text-center sm:text-left">
-                          <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-vallenato-mustard whitespace-nowrap mb-1 sm:mb-0">Canción más reciente:</span>
-                          {latestAudio.numero && (
-                             <span className="text-[10px] font-black uppercase tracking-widest text-white bg-vallenato-red px-2 py-0.5 rounded-md self-center shadow-sm">#{latestAudio.numero}</span>
-                          )}
-                          <span className="font-serif italic text-base md:text-lg line-clamp-2 md:line-clamp-1 leading-tight">"{latestAudio.titulo}" - {latestAudio.autor}</span>
-                       </div>
+                  <>
+                    <div className="flex items-center justify-center sm:justify-start flex-1 min-w-0 w-full animate-fade-in">
+                      <div className="flex items-center gap-3 min-w-0">
+                         <div className="bg-vallenato-mustard p-1.5 rounded-full animate-pulse flex-shrink-0"><AccordionPlayIcon size={16} className="text-vallenato-blue" /></div>
+                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5 text-center sm:text-left min-w-0">
+                            <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-vallenato-mustard whitespace-nowrap flex-shrink-0">Canción más reciente:</span>
+                            {latestAudio.numero && (
+                               <span className="text-[10px] font-black uppercase tracking-widest text-white bg-vallenato-red px-2 py-0.5 rounded-md shadow-sm flex-shrink-0">#{latestAudio.numero}</span>
+                            )}
+                            <span className="font-serif italic text-base md:text-lg leading-snug break-words">"{latestAudio.titulo}" - {latestAudio.autor}</span>
+                         </div>
+                      </div>
+                      <CurvedGoldenThread key="thread-audio" />
                     </div>
-                    <button onClick={() => onPlayAudio?.(latestAudio, [latestAudio])} className={`relative overflow-hidden px-7 py-3 md:py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] transition-all duration-500 flex items-center gap-2 border flex-shrink-0 group/btn shadow-xl ${currentAudioId === latestAudio.id && isPlaying ? 'bg-vallenato-red border-vallenato-red text-white shadow-[0_0_25px_rgba(200,16,46,0.5)]' : 'bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105'}`}>
-                      <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div>
-                      <span className="relative z-10 flex items-center gap-2">{currentAudioId === latestAudio.id && isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" className="ml-0.5" />}<span>{currentAudioId === latestAudio.id && isPlaying ? 'Pausar' : 'Escuchar'}</span></span>
-                    </button>
-                  </div>
+                    <VerticalGoldenThread key="vthread-audio" />
+                    <div className="flex-shrink-0 w-full sm:w-[196px] flex justify-center sm:justify-end">
+                      <button onClick={() => onPlayAudio?.(latestAudio, [latestAudio])} className={`relative overflow-hidden w-[196px] justify-center px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.18em] whitespace-nowrap transition-all duration-300 flex items-center gap-2 border group/btn shadow-xl ${currentAudioId === latestAudio.id && isPlaying ? 'bg-vallenato-red border-vallenato-red text-white shadow-[0_0_25px_rgba(200,16,46,0.5)]' : 'bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105'}`}>
+                        <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div>
+                        <span className="relative z-10 flex items-center gap-2">{currentAudioId === latestAudio.id && isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" className="ml-0.5" />}<span>{currentAudioId === latestAudio.id && isPlaying ? 'Pausar' : 'Escuchar'}</span></span>
+                      </button>
+                    </div>
+                  </>
                 ) : latestRelato ? (
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-5 md:gap-10 w-full animate-fade-in">
-                    <div className="flex items-center gap-3 max-w-2xl">
-                       <div className="bg-vallenato-mustard p-1.5 rounded-full animate-pulse flex-shrink-0"><Feather size={16} className="text-vallenato-blue" /></div>
-                       <div className="flex flex-col sm:flex-row sm:items-baseline sm:gap-2 text-center sm:text-left">
-                          <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-vallenato-mustard whitespace-nowrap mb-1 sm:mb-0">Último Relato:</span>
-                          <span className="font-serif italic text-base md:text-lg line-clamp-2 md:line-clamp-1 leading-tight">"{latestRelato.titulo}"</span>
-                       </div>
+                  <>
+                    <div className="flex items-center justify-center sm:justify-start flex-1 min-w-0 w-full animate-fade-in">
+                      <div className="flex items-center gap-3 min-w-0">
+                         <div className="bg-vallenato-mustard p-1.5 rounded-full animate-pulse flex-shrink-0"><Feather size={16} className="text-vallenato-blue" /></div>
+                         <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-2 gap-y-0.5 text-center sm:text-left min-w-0">
+                            <span className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-vallenato-mustard whitespace-nowrap flex-shrink-0">Último Relato:</span>
+                            <span className="font-serif italic text-base md:text-lg leading-snug break-words">"{latestRelato.titulo}"</span>
+                         </div>
+                      </div>
+                      <CurvedGoldenThread key="thread-relato" />
                     </div>
-                    <button onClick={() => navigate('/relatos-legendarios')} className="relative overflow-hidden px-7 py-3 md:py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.2em] transition-all duration-500 flex items-center gap-2 border bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105 active:scale-95 active:brightness-90 group/btn shadow-xl"><div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div><span className="relative z-10 flex items-center gap-2"><span>Leer Crónica</span><ChevronRight size={14} className="group-hover/btn:translate-x-1 transition-transform" /></span></button>
-                  </div>
+                    <VerticalGoldenThread key="vthread-relato" />
+                    <div className="flex-shrink-0 w-full sm:w-[196px] flex justify-center sm:justify-end">
+                      <button onClick={() => navigate('/relatos-legendarios')} className="relative overflow-hidden w-[196px] justify-center px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.18em] whitespace-nowrap transition-all duration-300 flex items-center gap-2 border bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105 active:scale-95 active:brightness-90 group/btn shadow-xl"><div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div><span className="relative z-10 flex items-center gap-2"><span>Leer Crónica</span><ChevronRight size={14} className="group-hover/btn:translate-x-1 transition-transform" /></span></button>
+                    </div>
+                  </>
                 ) : null}
               </div>
-              <div className="flex justify-center gap-1.5 mt-2 sm:mt-1">
+              <div className="flex justify-center gap-1.5 mt-2 sm:mt-1.5">
                  <div className={`w-1 h-1 rounded-full transition-all duration-500 ${novedadIndex === 0 ? 'bg-vallenato-mustard scale-125 w-3' : 'bg-white/20'}`}></div>
                  <div className={`w-1 h-1 rounded-full transition-all duration-500 ${novedadIndex === 1 ? 'bg-vallenato-mustard scale-125 w-3' : 'bg-white/20'}`}></div>
               </div>
