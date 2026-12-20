@@ -17,6 +17,7 @@ const YOUTUBE_CHANNEL_URL = 'https://www.youtube.com/@EstampasVallenatasColombia
 
 const HORIZONTAL_THREAD_PATH = 'M 2,16 C 54,2 98,30 158,15 C 218,0 264,28 318,16';
 const VERTICAL_THREAD_PATH = 'M 14,1 C 22,7 6,15 14,23';
+const THREAD_CYCLE_DURATION = 3.0; // Dos ciclos exactos dentro de los 6s de cada novedad
 
 const CurvedGoldenThread: React.FC = () => {
   const id = useId().replace(/:/g, '');
@@ -25,7 +26,7 @@ const CurvedGoldenThread: React.FC = () => {
   return (
     <div
       aria-hidden="true"
-      className="hidden sm:flex items-center flex-[1_0_44px] ml-4 mr-2 h-8 relative select-none pointer-events-none"
+      className="hidden sm:flex items-center flex-[1_0_44px] ml-4 mr-1 h-8 relative select-none pointer-events-none"
     >
       <svg
         viewBox="0 0 320 32"
@@ -38,7 +39,7 @@ const CurvedGoldenThread: React.FC = () => {
             <stop offset="0%" stopColor="#EAAA00" stopOpacity="0.04" />
             <stop offset="30%" stopColor="#EAAA00" stopOpacity="0.32" />
             <stop offset="85%" stopColor="#FFD700" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FFE885" stopOpacity="0.8" />
+            <stop offset="100%" stopColor="#FFE885" stopOpacity="0.85" />
           </linearGradient>
           <linearGradient id={`thread-glow-${id}`} x1="0%" y1="0%" x2="100%" y2="0%">
             <stop offset="0%" stopColor="#FFD700" stopOpacity="0.2" />
@@ -74,29 +75,45 @@ const CurvedGoldenThread: React.FC = () => {
           <motion.path
             d={HORIZONTAL_THREAD_PATH}
             stroke={`url(#thread-glow-${id})`}
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinecap="round"
             vectorEffect="non-scaling-stroke"
             filter={`url(#thread-blur-${id})`}
             initial={{ pathLength: 0.28, pathOffset: -0.28, opacity: 0 }}
             animate={{
-              pathOffset: [-0.28, 1],
+              pathOffset: [-0.28, -0.28, 1, 1],
               opacity: [0, 1, 1, 0],
             }}
             transition={{
-              duration: 2.8,
+              duration: THREAD_CYCLE_DURATION,
+              times: [0, 0.04, 0.56, 0.6],
               repeat: Infinity,
-              repeatDelay: 0.7,
-              ease: [0.42, 0, 0.25, 1],
+              ease: 'easeInOut',
             }}
           />
         )}
       </svg>
 
       <motion.span
-        className="w-1.5 h-1.5 rounded-full bg-[#FFE885] shadow-[0_0_8px_rgba(255,215,0,0.95)] flex-shrink-0 -ml-0.5"
-        animate={reduceMotion ? undefined : { opacity: [0.3, 1, 0.3], scale: [0.85, 1.35, 0.85] }}
-        transition={reduceMotion ? undefined : { duration: 3.5, repeat: Infinity, ease: 'easeInOut', delay: 2.1 }}
+        className="w-1.5 h-1.5 rounded-full bg-[#FFE885] shadow-[0_0_10px_rgba(255,215,0,1)] flex-shrink-0 -ml-0.5"
+        animate={
+          reduceMotion
+            ? undefined
+            : {
+                opacity: [0.28, 0.28, 1, 0.35, 0.28],
+                scale: [0.85, 0.85, 1.5, 0.95, 0.85],
+              }
+        }
+        transition={
+          reduceMotion
+            ? undefined
+            : {
+                duration: THREAD_CYCLE_DURATION,
+                times: [0, 0.45, 0.54, 0.7, 1],
+                repeat: Infinity,
+                ease: 'easeOut',
+              }
+        }
       />
     </div>
   );
@@ -129,23 +146,137 @@ const VerticalGoldenThread: React.FC = () => {
           <motion.path
             d={VERTICAL_THREAD_PATH}
             stroke="#FFF2B2"
-            strokeWidth="2"
+            strokeWidth="2.2"
             strokeLinecap="round"
             initial={{ pathLength: 0.38, pathOffset: -0.38, opacity: 0 }}
             animate={{
-              pathOffset: [-0.38, 1],
+              pathOffset: [-0.38, -0.38, 1, 1],
               opacity: [0, 1, 1, 0],
             }}
             transition={{
-              duration: 2.4,
+              duration: THREAD_CYCLE_DURATION,
+              times: [0, 0.04, 0.56, 0.6],
               repeat: Infinity,
-              repeatDelay: 0.8,
-              ease: [0.42, 0, 0.25, 1],
+              ease: 'easeInOut',
             }}
           />
         )}
       </svg>
-      <span className="w-1 h-1 rounded-full bg-[#FFE885] shadow-[0_0_6px_rgba(255,215,0,0.9)] -mt-0.5" />
+      <motion.span
+        className="w-1.5 h-1.5 rounded-full bg-[#FFE885] shadow-[0_0_8px_rgba(255,215,0,0.95)] -mt-0.5"
+        animate={
+          reduceMotion
+            ? undefined
+            : {
+                opacity: [0.3, 0.3, 1, 0.3],
+                scale: [0.85, 0.85, 1.45, 0.85],
+              }
+        }
+        transition={
+          reduceMotion
+            ? undefined
+            : {
+                duration: THREAD_CYCLE_DURATION,
+                times: [0, 0.45, 0.54, 0.72],
+                repeat: Infinity,
+                ease: 'easeOut',
+              }
+        }
+      />
+    </div>
+  );
+};
+
+interface GoldenLinkedButtonProps {
+  onClick: () => void;
+  isActiveRed?: boolean;
+  children: React.ReactNode;
+}
+
+const GoldenLinkedButton: React.FC<GoldenLinkedButtonProps> = ({
+  onClick,
+  isActiveRed = false,
+  children,
+}) => {
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <div className="flex-shrink-0 w-full sm:w-[196px] flex justify-center sm:justify-end">
+      <div className="relative w-[196px]">
+        {/* Halo dorado suave que se enciende justo al llegar el hilo */}
+        {!reduceMotion && (
+          <motion.span
+            aria-hidden="true"
+            className={`pointer-events-none absolute -inset-1 rounded-full blur-md ${
+              isActiveRed
+                ? 'bg-[radial-gradient(circle,rgba(255,140,120,0.55)_0%,rgba(200,16,46,0.35)_60%,transparent_100%)]'
+                : 'bg-[radial-gradient(circle,rgba(255,232,133,0.72)_0%,rgba(234,170,0,0.35)_60%,transparent_100%)]'
+            }`}
+            animate={{
+              opacity: [0, 0, 0.9, 0.15, 0],
+              scale: [0.95, 0.95, 1.07, 1.1, 0.95],
+            }}
+            transition={{
+              duration: THREAD_CYCLE_DURATION,
+              times: [0, 0.49, 0.6, 0.84, 1],
+              repeat: Infinity,
+              ease: 'easeOut',
+            }}
+          />
+        )}
+
+        <motion.button
+          onClick={onClick}
+          animate={
+            reduceMotion
+              ? undefined
+              : {
+                  scale: [1, 1, 1.032, 1],
+                }
+          }
+          transition={
+            reduceMotion
+              ? undefined
+              : {
+                  duration: THREAD_CYCLE_DURATION,
+                  times: [0, 0.51, 0.61, 0.8],
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }
+          }
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.96 }}
+          className={`relative overflow-hidden w-[196px] justify-center px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.18em] whitespace-nowrap transition-colors duration-300 flex items-center gap-2 border group/btn shadow-xl ${
+            isActiveRed
+              ? 'bg-vallenato-red border-vallenato-red text-white shadow-[0_0_25px_rgba(200,16,46,0.5)]'
+              : 'bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue'
+          }`}
+        >
+          {/* Barrido diagonal de luz sincronizado con la llegada del hilo */}
+          {!reduceMotion && (
+            <motion.span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-transparent via-white/70 to-transparent -skew-x-[20deg]"
+              initial={{ x: '-140%', opacity: 0 }}
+              animate={{
+                x: ['-140%', '-140%', '260%', '260%'],
+                opacity: [0, 0.95, 0.95, 0],
+              }}
+              transition={{
+                duration: THREAD_CYCLE_DURATION,
+                times: [0, 0.5, 0.78, 0.83],
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+            />
+          )}
+
+          {/* Destello adicional al pasar el cursor */}
+          <span className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none" />
+
+          <span className="relative z-10 flex items-center gap-2">{children}</span>
+        </motion.button>
+      </div>
     </div>
   );
 };
@@ -253,12 +384,18 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) =
                       <CurvedGoldenThread key="thread-audio" />
                     </div>
                     <VerticalGoldenThread key="vthread-audio" />
-                    <div className="flex-shrink-0 w-full sm:w-[196px] flex justify-center sm:justify-end">
-                      <button onClick={() => onPlayAudio?.(latestAudio, [latestAudio])} className={`relative overflow-hidden w-[196px] justify-center px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.18em] whitespace-nowrap transition-all duration-300 flex items-center gap-2 border group/btn shadow-xl ${currentAudioId === latestAudio.id && isPlaying ? 'bg-vallenato-red border-vallenato-red text-white shadow-[0_0_25px_rgba(200,16,46,0.5)]' : 'bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105'}`}>
-                        <div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div>
-                        <span className="relative z-10 flex items-center gap-2">{currentAudioId === latestAudio.id && isPlaying ? <Pause size={14} fill="currentColor" /> : <Play size={14} fill="currentColor" className="ml-0.5" />}<span>{currentAudioId === latestAudio.id && isPlaying ? 'Pausar' : 'Escuchar'}</span></span>
-                      </button>
-                    </div>
+                    <GoldenLinkedButton
+                      key="btn-audio"
+                      onClick={() => onPlayAudio?.(latestAudio, [latestAudio])}
+                      isActiveRed={currentAudioId === latestAudio.id && isPlaying}
+                    >
+                      {currentAudioId === latestAudio.id && isPlaying ? (
+                        <Pause size={14} fill="currentColor" />
+                      ) : (
+                        <Play size={14} fill="currentColor" className="ml-0.5" />
+                      )}
+                      <span>{currentAudioId === latestAudio.id && isPlaying ? 'Pausar' : 'Escuchar'}</span>
+                    </GoldenLinkedButton>
                   </>
                 ) : latestRelato ? (
                   <>
@@ -273,9 +410,13 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) =
                       <CurvedGoldenThread key="thread-relato" />
                     </div>
                     <VerticalGoldenThread key="vthread-relato" />
-                    <div className="flex-shrink-0 w-full sm:w-[196px] flex justify-center sm:justify-end">
-                      <button onClick={() => navigate('/relatos-legendarios')} className="relative overflow-hidden w-[196px] justify-center px-6 py-2.5 rounded-full text-[10px] md:text-xs font-bold uppercase tracking-[0.18em] whitespace-nowrap transition-all duration-300 flex items-center gap-2 border bg-gradient-to-tr from-[#9a7b0c] via-[#FFD700] to-[#EAAA00] border-[#FDE68A] text-vallenato-blue hover:scale-105 active:scale-95 active:brightness-90 group/btn shadow-xl"><div className="absolute inset-0 w-full h-full bg-gradient-to-r from-transparent via-white/40 to-transparent -translate-x-full group-hover/btn:animate-shimmer transition-transform duration-1000 pointer-events-none"></div><span className="relative z-10 flex items-center gap-2"><span>Leer Crónica</span><ChevronRight size={14} className="group-hover/btn:translate-x-1 transition-transform" /></span></button>
-                    </div>
+                    <GoldenLinkedButton
+                      key="btn-relato"
+                      onClick={() => navigate('/relatos-legendarios')}
+                    >
+                      <span>Leer Crónica</span>
+                      <ChevronRight size={14} className="group-hover/btn:translate-x-1 transition-transform" />
+                    </GoldenLinkedButton>
                   </>
                 ) : null}
               </div>
