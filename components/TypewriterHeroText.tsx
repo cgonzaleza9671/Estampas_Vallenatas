@@ -5,10 +5,10 @@ interface TypewriterHeroTextProps {
 }
 
 export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = false }) => {
-  const line1Full = "Hemos llegado ya a";
-  const line2aFull = "+140 canciones";
-  const line2bFull = "y +10 relatos legendarios";
-  const line3Full = "joyas de nuestra memoria vallenata";
+  const line1Full = "Les desea una";
+  const line2aFull = "Feliz Navidad";
+  const line2bFull = "y un próspero año 2027";
+  const line3Full = "lleno de música y memoria vallenata";
 
   const [phase, setPhase] = useState<'line1' | 'line2a' | 'line2b' | 'line3' | 'done'>('line1');
   const [line1Count, setLine1Count] = useState(0);
@@ -82,40 +82,52 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
     return () => clearTimeout(timeoutId);
   }, [phase, line1Count, line2aCount, line2bCount, line3Count, loop, line1Full.length, line2aFull.length, line2bFull.length, line3Full.length]);
 
-  // Renderiza la línea 2a con el '+' estilizado
+  // Renderiza la línea 2a con el texto principal
   const renderLine2a = (count: number) => {
     if (count <= 0) return null;
-    const slice = line2aFull.slice(0, count);
-    return (
-      <>
-        <span className="text-[0.55em] align-middle mr-1 select-none font-bold">+</span>
-        <span>{slice.slice(1)}</span>
-      </>
-    );
+    return <span>{line2aFull.slice(0, count)}</span>;
   };
 
-  // Renderiza la línea 2b con el conector 'y' y el '+' estilizado
+  // Renderiza la línea 2b resaltando "año 2027" con acabado metálico champagne y barrido de luz
   const renderLine2b = (count: number) => {
     if (count <= 0) return null;
     const slice = line2bFull.slice(0, count);
-    const plusIdx = slice.indexOf('+');
-    if (plusIdx === -1) {
-      return <span>{slice}</span>;
-    }
-    const beforePlus = slice.slice(0, plusIdx);
-    const afterPlus = slice.slice(plusIdx + 1);
+    const highlightStart = line2bFull.indexOf('año 2027');
+    const prefix = slice.slice(0, highlightStart);
+    const yearSlice = count > highlightStart ? slice.slice(highlightStart) : '';
+    const isYearComplete = count >= line2bFull.length;
+
     return (
       <>
-        <span>{beforePlus}</span>
-        <span className="text-[0.55em] align-middle mr-1 select-none font-bold">+</span>
-        <span>{afterPlus}</span>
+        <span className="text-transparent bg-clip-text bg-gradient-to-br from-amber-100 via-[#FFE066] to-[#EAAA00] drop-shadow-[0_2px_12px_rgba(234,170,0,0.48)]">
+          {prefix}
+        </span>
+        {yearSlice && (
+          <span className="relative inline-block align-baseline ml-0.5 pr-1">
+            {isYearComplete && (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -inset-x-1.5 -inset-y-0.5 rounded-full bg-[radial-gradient(circle,rgba(255,244,196,0.38)_0%,rgba(234,170,0,0.14)_58%,transparent_100%)] blur-md"
+              />
+            )}
+            <span
+              className={`relative text-[1.16em] font-black tracking-[0.01em] tabular-nums text-transparent bg-clip-text drop-shadow-[0_2px_18px_rgba(255,232,133,0.7)] ${
+                isYearComplete
+                  ? 'champagne-year-sweep'
+                  : 'bg-gradient-to-br from-white via-[#FFF2B2] to-[#EAAA00]'
+              }`}
+            >
+              {yearSlice}
+            </span>
+          </span>
+        )}
       </>
     );
   };
 
   return (
     <div className="flex flex-col items-center justify-center my-6 md:my-8 animate-fade-in-up select-none">
-      {/* Línea 1: "Hemos llegado ya a" */}
+      {/* Línea 1: "Les desea una" */}
       <p className="min-h-[1.5rem] flex items-center justify-center text-gray-200 font-sans text-xs md:text-sm uppercase tracking-[0.3em] mb-2 font-medium drop-shadow-md">
         <span>{line1Full.slice(0, line1Count)}</span>
         {phase === 'line1' && (
@@ -135,7 +147,7 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
           }`}
         />
 
-        {/* Línea 2a: "+140 canciones" */}
+        {/* Línea 2a: "Feliz Navidad" */}
         <div className="relative min-h-[2.4rem] sm:min-h-[3rem] md:min-h-[3.8rem] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-none px-4">
           <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-[#FFD700] to-[#EAAA00] drop-shadow-[0_2px_15px_rgba(234,170,0,0.6)]">
             {renderLine2a(line2aCount)}
@@ -149,11 +161,9 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
           )}
         </div>
 
-        {/* Línea 2b: "y +10 relatos legendarios" */}
-        <div className="relative min-h-[1.9rem] sm:min-h-[2.2rem] md:min-h-[2.9rem] flex items-center justify-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-extrabold tracking-tight leading-tight px-4 mt-1 sm:mt-1.5 md:mt-2">
-          <span className="text-transparent bg-clip-text bg-gradient-to-br from-amber-100 via-[#FFE066] to-[#EAAA00] drop-shadow-[0_2px_12px_rgba(234,170,0,0.5)]">
-            {renderLine2b(line2bCount)}
-          </span>
+        {/* Línea 2b: "y un próspero año 2027" */}
+        <div className="relative min-h-[2.2rem] sm:min-h-[2.6rem] md:min-h-[3.3rem] flex flex-wrap items-baseline justify-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-extrabold tracking-tight leading-tight px-4 mt-1 sm:mt-1.5 md:mt-2">
+          <span>{renderLine2b(line2bCount)}</span>
           {phase === 'line2b' && (
             <span
               className={`inline-block ml-1 md:ml-1.5 w-1 md:w-1.5 h-4 sm:h-5 md:h-7 bg-gradient-to-b from-[#FFD700] to-[#EAAA00] rounded-sm shadow-[0_0_12px_rgba(234,170,0,0.85)] transition-opacity duration-150 align-middle ${
@@ -164,8 +174,8 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
         </div>
       </div>
 
-      {/* Línea 3: "joyas de nuestra memoria vallenata" */}
-      <p className="min-h-[2.5rem] md:min-h-[3.5rem] flex items-center justify-center text-vallenato-mustard font-calligraphy text-2xl md:text-4xl mt-3 md:mt-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+      {/* Línea 3: "lleno de música y memoria vallenata" */}
+      <p className="min-h-[2.5rem] md:min-h-[3.5rem] flex items-center justify-center text-center px-4 text-vallenato-mustard font-calligraphy text-2xl md:text-4xl mt-3 md:mt-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
         <span>{line3Full.slice(0, line3Count)}</span>
         {phase === 'line3' && (
           <span
@@ -175,6 +185,36 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
           />
         )}
       </p>
+
+      <style>{`
+        .champagne-year-sweep {
+          background-image: linear-gradient(
+            110deg,
+            #EAAA00 0%,
+            #FFF0A6 24%,
+            #FFFFFF 45%,
+            #FFF9DE 53%,
+            #FFD700 72%,
+            #EAAA00 100%
+          );
+          background-size: 260% 100%;
+          animation: champagne-sweep 3.8s ease-in-out infinite;
+        }
+        @keyframes champagne-sweep {
+          0%, 18% {
+            background-position: 130% 0;
+          }
+          68%, 100% {
+            background-position: -130% 0;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .champagne-year-sweep {
+            animation: none;
+            background-position: 45% 0;
+          }
+        }
+      `}</style>
     </div>
   );
 };
