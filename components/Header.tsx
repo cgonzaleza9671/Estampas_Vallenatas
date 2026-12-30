@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, Snowflake } from 'lucide-react';
 import { motion, LayoutGroup } from 'motion/react';
 
-const Header: React.FC = () => {
+interface HeaderProps {
+  snowEnabled?: boolean;
+  onToggleSnow?: () => void;
+}
+
+const Header: React.FC<HeaderProps> = ({ snowEnabled = true, onToggleSnow }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -28,7 +33,7 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-vallenato-blue/85 backdrop-blur-xl border-b border-white/[0.08] transition-all duration-300">
+    <header className="sticky top-0 z-50 bg-vallenato-blue/85 backdrop-blur-xl border-b border-vallenato-mustard/25 shadow-[0_1px_12px_rgba(234,170,0,0.08)] transition-all duration-300">
       <div className="container mx-auto px-4 md:px-6 h-14 md:h-16 flex justify-between items-center">
         {/* Logo Estampas Vallenatas - Compacto y estilizado */}
         <div 
@@ -58,7 +63,7 @@ const Header: React.FC = () => {
         </div>
 
         {/* Menú de Navegación Estilo Linear con Caligrafía Serif y transición elástica compartida */}
-        <div className="hidden lg:flex items-center justify-end flex-1 pl-8">
+        <div className="hidden lg:flex items-center justify-end gap-3 flex-1 pl-8">
           <LayoutGroup id="header-nav-group">
             <nav className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.07] backdrop-blur-md shadow-inner">
               {navItems.map((item) => {
@@ -68,7 +73,7 @@ const Header: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => handleNav(item.path)}
-                      className={`relative z-10 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] md:text-sm font-serif font-medium tracking-normal transition-colors duration-200 ${
+                      className={`relative z-10 px-3.5 py-1.5 rounded-full text-xs sm:text-[13px] md:text-sm font-serif font-medium tracking-normal transition-colors duration-200 whitespace-nowrap shrink-0 ${
                         active
                           ? 'text-amber-200 font-semibold'
                           : 'text-white/70 hover:text-white hover:bg-white/[0.05]'
@@ -93,10 +98,43 @@ const Header: React.FC = () => {
               })}
             </nav>
           </LayoutGroup>
+
+          {onToggleSnow && (
+            <button
+              type="button"
+              onClick={onToggleSnow}
+              aria-pressed={snowEnabled}
+              aria-label={snowEnabled ? 'Pausar efecto de nieve' : 'Activar efecto de nieve'}
+              title={snowEnabled ? 'Pausar nieve' : 'Activar nieve'}
+              className={`h-9 w-9 rounded-full border flex items-center justify-center transition-all duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vallenato-mustard ${
+                snowEnabled
+                  ? 'bg-vallenato-mustard/15 border-vallenato-mustard/45 text-amber-200 shadow-[0_0_12px_rgba(234,170,0,0.22)] hover:bg-vallenato-mustard/25'
+                  : 'bg-white/[0.03] border-white/15 text-white/45 hover:text-white/80 hover:border-white/30'
+              }`}
+            >
+              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite]' : 'opacity-70'} />
+            </button>
+          )}
         </div>
 
-        {/* Botón Móvil */}
-        <div className="lg:hidden flex items-center">
+        {/* Botones Móviles */}
+        <div className="lg:hidden flex items-center gap-1.5">
+          {onToggleSnow && (
+            <button
+              type="button"
+              onClick={onToggleSnow}
+              aria-pressed={snowEnabled}
+              aria-label={snowEnabled ? 'Pausar efecto de nieve' : 'Activar efecto de nieve'}
+              title={snowEnabled ? 'Pausar nieve' : 'Activar nieve'}
+              className={`h-9 w-9 rounded-full border flex items-center justify-center transition-all duration-200 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-vallenato-mustard ${
+                snowEnabled
+                  ? 'bg-vallenato-mustard/15 border-vallenato-mustard/45 text-amber-200 shadow-[0_0_10px_rgba(234,170,0,0.2)]'
+                  : 'bg-white/[0.03] border-white/15 text-white/45'
+              }`}
+            >
+              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite]' : 'opacity-70'} />
+            </button>
+          )}
           <button 
             className="text-white/80 hover:text-white p-1.5 rounded-lg hover:bg-white/[0.05] transition-colors"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}

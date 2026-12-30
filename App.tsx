@@ -10,6 +10,7 @@ import LegendaryTales from './components/views/LegendaryTales.tsx';
 import Journey from './components/views/Journey.tsx';
 import AudioStoryCard from './components/AudioStoryCard.tsx';
 import PersistentPlayerDock from './components/PersistentPlayerDock.tsx';
+import ChristmasAtmosphere from './components/ChristmasAtmosphere.tsx';
 import { SEOMeta } from './components/SEOMeta.tsx';
 import { Play, Pause, SkipBack, SkipForward, X, MessageSquareQuote, User, Headphones, Youtube, Star, ChevronRight } from 'lucide-react';
 import { AudioItem } from './types.ts';
@@ -70,6 +71,27 @@ const AppContent: React.FC = () => {
   const [showStoryCard, setShowStoryCard] = useState(false);
   const [isTaleActive, setIsTaleActive] = useState(false);
   const [showYouTubeInvite, setShowYouTubeInvite] = useState(false);
+  const [snowEnabled, setSnowEnabled] = useState<boolean>(() => {
+    try {
+      const saved = localStorage.getItem('estampas_snow_enabled');
+      if (saved === 'true') return true;
+      if (saved === 'false') return false;
+    } catch (e) { /* silent */ }
+    if (typeof window !== 'undefined' && window.matchMedia) {
+      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    }
+    return true;
+  });
+
+  const handleToggleSnow = () => {
+    setSnowEnabled((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('estampas_snow_enabled', String(next));
+      } catch (e) { /* silent */ }
+      return next;
+    });
+  };
   
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const playStartTimeRef = useRef<number | null>(null);
@@ -194,7 +216,8 @@ const AppContent: React.FC = () => {
     <div className="min-h-screen flex flex-col font-sans text-gray-800 bg-vallenato-beige selection:bg-vallenato-mustard selection:text-vallenato-blue transition-colors duration-300 overflow-x-hidden">
       <ScrollToTop />
       <SEOMeta />
-      <Header />
+      <Header snowEnabled={snowEnabled} onToggleSnow={handleToggleSnow} />
+      <ChristmasAtmosphere enabled={snowEnabled} />
       {showYouTubeInvite && <YouTubeFloatingInvite onClose={closeYouTubeInvite} hasAudioPlaying={!!currentAudio} />}
       <main className={`flex-grow relative transition-all duration-300 ${currentAudio ? 'pb-32 md:pb-28' : 'pb-0'}`}>
         <Routes>
