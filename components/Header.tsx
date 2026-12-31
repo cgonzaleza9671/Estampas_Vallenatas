@@ -33,7 +33,10 @@ const Header: React.FC<HeaderProps> = ({ snowEnabled = true, onToggleSnow }) => 
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-vallenato-blue/85 backdrop-blur-xl border-b border-vallenato-mustard/25 shadow-[0_1px_12px_rgba(234,170,0,0.08)] transition-all duration-300">
+    <header
+      style={{ transform: 'translate3d(0,0,0)' }}
+      className="sticky top-0 z-50 bg-vallenato-blue/85 backdrop-blur-xl border-b border-vallenato-mustard/25 shadow-[0_1px_12px_rgba(234,170,0,0.08)] isolate transition-colors duration-300"
+    >
       <div className="container mx-auto px-4 md:px-6 h-14 md:h-16 flex justify-between items-center">
         {/* Logo Estampas Vallenatas - Compacto y estilizado */}
         <div 
@@ -65,7 +68,7 @@ const Header: React.FC<HeaderProps> = ({ snowEnabled = true, onToggleSnow }) => 
         {/* Menú de Navegación Estilo Linear con Caligrafía Serif y transición elástica compartida */}
         <div className="hidden lg:flex items-center justify-end gap-3 flex-1 pl-8">
           <LayoutGroup id="header-nav-group">
-            <nav className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.03] border border-white/[0.07] backdrop-blur-md shadow-inner">
+            <nav className="inline-flex items-center gap-1 p-1 rounded-full bg-white/[0.04] border border-white/[0.08] shadow-inner">
               {navItems.map((item) => {
                 const active = isActive(item.path);
                 return (
@@ -112,7 +115,7 @@ const Header: React.FC<HeaderProps> = ({ snowEnabled = true, onToggleSnow }) => 
                   : 'bg-white/[0.03] border-white/15 text-white/45 hover:text-white/80 hover:border-white/30'
               }`}
             >
-              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite]' : 'opacity-70'} />
+              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite] will-change-transform' : 'opacity-70'} />
             </button>
           )}
         </div>
@@ -132,7 +135,7 @@ const Header: React.FC<HeaderProps> = ({ snowEnabled = true, onToggleSnow }) => 
                   : 'bg-white/[0.03] border-white/15 text-white/45'
               }`}
             >
-              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite]' : 'opacity-70'} />
+              <Snowflake size={16} className={snowEnabled ? 'animate-[spin_18s_linear_infinite] will-change-transform' : 'opacity-70'} />
             </button>
           )}
           <button 

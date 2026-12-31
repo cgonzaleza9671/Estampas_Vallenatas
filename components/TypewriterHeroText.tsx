@@ -15,19 +15,10 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
   const [line2aCount, setLine2aCount] = useState(0);
   const [line2bCount, setLine2bCount] = useState(0);
   const [line3Count, setLine3Count] = useState(0);
-  const [cursorVisible, setCursorVisible] = useState(true);
 
-  // Parpadeo suave del cursor de escritura
+  // Secuencia de máquina de escribir por fases (sin intervalo de cursor que re-renderice React)
   useEffect(() => {
-    const cursorInterval = setInterval(() => {
-      setCursorVisible((prev) => !prev);
-    }, 450);
-    return () => clearInterval(cursorInterval);
-  }, []);
-
-  // Secuencia de máquina de escribir por fases
-  useEffect(() => {
-    let timeoutId: NodeJS.Timeout;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
     if (phase === 'line1') {
       if (line1Count < line1Full.length) {
@@ -82,13 +73,12 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
     return () => clearTimeout(timeoutId);
   }, [phase, line1Count, line2aCount, line2bCount, line3Count, loop, line1Full.length, line2aFull.length, line2bFull.length, line3Full.length]);
 
-  // Renderiza la línea 2a con el texto principal
   const renderLine2a = (count: number) => {
     if (count <= 0) return null;
     return <span>{line2aFull.slice(0, count)}</span>;
   };
 
-  // Renderiza la línea 2b resaltando "año 2027" con acabado metálico champagne y barrido de luz
+  // Resalta "año 2027" usando exclusivamente propiedades compositor-only (transform + opacity)
   const renderLine2b = (count: number) => {
     if (count <= 0) return null;
     const slice = line2bFull.slice(0, count);
@@ -99,25 +89,43 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
 
     return (
       <>
-        <span className="text-transparent bg-clip-text bg-gradient-to-br from-amber-100 via-[#FFE066] to-[#EAAA00] drop-shadow-[0_2px_12px_rgba(234,170,0,0.48)]">
+        <span className="text-transparent bg-clip-text bg-gradient-to-br from-amber-100 via-[#FFE066] to-[#EAAA00]">
           {prefix}
         </span>
         {yearSlice && (
           <span className="relative inline-block align-baseline ml-0.5 pr-1">
+            {/* Resplandor radial nativo (sin filter: blur) */}
             {isYearComplete && (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -inset-x-1.5 -inset-y-0.5 rounded-full bg-[radial-gradient(circle,rgba(255,244,196,0.38)_0%,rgba(234,170,0,0.14)_58%,transparent_100%)] blur-md"
+                className="pointer-events-none absolute -inset-x-4 -inset-y-2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,244,196,0.42)_0%,rgba(234,170,0,0.16)_52%,transparent_76%)] champagne-halo-pulse"
               />
             )}
-            <span
-              className={`relative text-[1.16em] font-black tracking-[0.01em] tabular-nums text-transparent bg-clip-text drop-shadow-[0_2px_18px_rgba(255,232,133,0.7)] ${
-                isYearComplete
-                  ? 'champagne-year-sweep'
-                  : 'bg-gradient-to-br from-white via-[#FFF2B2] to-[#EAAA00]'
-              }`}
-            >
-              {yearSlice}
+            <span className="relative inline-block text-[1.16em] font-black tracking-[0.01em] tabular-nums">
+              {/* Capa base metálica champagne estática (cero repintado de máscara por cuadro) */}
+              <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-[#FFF2B2] to-[#EAAA00]">
+                {yearSlice}
+              </span>
+              {/* Capa superior luminosa animada únicamente por opacity */}
+              {isYearComplete && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 text-transparent bg-clip-text bg-gradient-to-r from-[#FFF0A6] via-white to-[#FFF4BD] champagne-layer-sheen"
+                >
+                  {yearSlice}
+                </span>
+              )}
+              {/* Destello sutil en movimiento acelerado por GPU adaptado al ancho exacto del texto */}
+              {isYearComplete && (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 top-0 bottom-0 overflow-hidden"
+                >
+                  <span className="block w-full h-full champagne-spark-glide">
+                    <span className="block -ml-2 mt-0.5 w-3.5 h-3.5 rounded-full bg-[radial-gradient(circle,rgba(255,255,255,0.95)_0%,rgba(255,232,133,0.55)_42%,transparent_75%)]" />
+                  </span>
+                </span>
+              )}
             </span>
           </span>
         )}
@@ -126,38 +134,34 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
   };
 
   return (
-    <div className="flex flex-col items-center justify-center my-6 md:my-8 animate-fade-in-up select-none">
+    <div
+      style={{ transform: 'translate3d(0,0,0)' }}
+      className="flex flex-col items-center justify-center my-6 md:my-8 animate-fade-in-up select-none"
+    >
       {/* Línea 1: "Les desea una" */}
-      <p className="min-h-[1.5rem] flex items-center justify-center text-gray-200 font-sans text-xs md:text-sm uppercase tracking-[0.3em] mb-2 font-medium drop-shadow-md">
-        <span>{line1Full.slice(0, line1Count)}</span>
+      <p className="min-h-[1.5rem] flex items-center justify-center text-gray-200 font-sans text-xs md:text-sm uppercase tracking-[0.3em] mb-2 font-medium">
+        <span style={{ textShadow: '0 2px 6px rgba(0,0,0,0.85)' }}>{line1Full.slice(0, line1Count)}</span>
         {phase === 'line1' && (
-          <span
-            className={`inline-block ml-1 w-1.5 h-3.5 bg-vallenato-mustard rounded-xs transition-opacity duration-150 ${
-              cursorVisible ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          <span className="inline-block ml-1 w-1.5 h-3.5 bg-vallenato-mustard rounded-xs typewriter-cursor" />
         )}
       </p>
 
-      {/* Bloque central en dos líneas escalonadas de gran impacto con resplandor dorado */}
+      {/* Bloque central con resplandor radial nativo (sin blur-3xl que castiga Safari en iPhone) */}
       <div className="relative group flex flex-col items-center justify-center my-1 md:my-2 w-full">
         <div
-          className={`absolute inset-0 bg-vallenato-mustard blur-3xl rounded-full transition-opacity duration-700 pointer-events-none ${
-            line2aCount > 0 ? 'opacity-35 group-hover:opacity-50 animate-pulse' : 'opacity-0'
+          aria-hidden="true"
+          className={`pointer-events-none absolute -inset-x-8 -inset-y-6 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(234,170,0,0.34)_0%,rgba(234,170,0,0.12)_45%,transparent_72%)] transition-opacity duration-700 ${
+            line2aCount > 0 ? 'opacity-100 hero-glow-pulse' : 'opacity-0'
           }`}
         />
 
         {/* Línea 2a: "Feliz Navidad" */}
         <div className="relative min-h-[2.4rem] sm:min-h-[3rem] md:min-h-[3.8rem] flex items-center justify-center text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-serif font-black tracking-tight leading-none px-4">
-          <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-[#FFD700] to-[#EAAA00] drop-shadow-[0_2px_15px_rgba(234,170,0,0.6)]">
+          <span className="text-transparent bg-clip-text bg-gradient-to-br from-white via-[#FFD700] to-[#EAAA00]">
             {renderLine2a(line2aCount)}
           </span>
           {phase === 'line2a' && (
-            <span
-              className={`inline-block ml-1 md:ml-1.5 w-1 md:w-1.5 h-6 sm:h-7 md:h-10 bg-gradient-to-b from-[#FFD700] to-[#EAAA00] rounded-sm shadow-[0_0_12px_rgba(234,170,0,0.85)] transition-opacity duration-150 align-middle ${
-                cursorVisible ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
+            <span className="inline-block ml-1 md:ml-1.5 w-1 md:w-1.5 h-6 sm:h-7 md:h-10 bg-gradient-to-b from-[#FFD700] to-[#EAAA00] rounded-sm align-middle typewriter-cursor" />
           )}
         </div>
 
@@ -165,53 +169,88 @@ export const TypewriterHeroText: React.FC<TypewriterHeroTextProps> = ({ loop = f
         <div className="relative min-h-[2.2rem] sm:min-h-[2.6rem] md:min-h-[3.3rem] flex flex-wrap items-baseline justify-center text-xl sm:text-2xl md:text-3xl lg:text-4xl font-serif font-extrabold tracking-tight leading-tight px-4 mt-1 sm:mt-1.5 md:mt-2">
           <span>{renderLine2b(line2bCount)}</span>
           {phase === 'line2b' && (
-            <span
-              className={`inline-block ml-1 md:ml-1.5 w-1 md:w-1.5 h-4 sm:h-5 md:h-7 bg-gradient-to-b from-[#FFD700] to-[#EAAA00] rounded-sm shadow-[0_0_12px_rgba(234,170,0,0.85)] transition-opacity duration-150 align-middle ${
-                cursorVisible ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
+            <span className="inline-block ml-1 md:ml-1.5 w-1 md:w-1.5 h-4 sm:h-5 md:h-7 bg-gradient-to-b from-[#FFD700] to-[#EAAA00] rounded-sm align-middle typewriter-cursor" />
           )}
         </div>
       </div>
 
       {/* Línea 3: "lleno de música y memoria vallenata" */}
-      <p className="min-h-[2.5rem] md:min-h-[3.5rem] flex items-center justify-center text-center px-4 text-vallenato-mustard font-calligraphy text-2xl md:text-4xl mt-3 md:mt-4 drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">
+      <p
+        style={{ textShadow: '0 2px 6px rgba(0,0,0,0.85)' }}
+        className="min-h-[2.5rem] md:min-h-[3.5rem] flex items-center justify-center text-center px-4 text-vallenato-mustard font-calligraphy text-2xl md:text-4xl mt-3 md:mt-4"
+      >
         <span>{line3Full.slice(0, line3Count)}</span>
         {phase === 'line3' && (
-          <span
-            className={`inline-block ml-1.5 w-1 h-6 md:h-8 bg-vallenato-mustard/90 rounded-xs transition-opacity duration-150 ${
-              cursorVisible ? 'opacity-100' : 'opacity-0'
-            }`}
-          />
+          <span className="inline-block ml-1.5 w-1 h-6 md:h-8 bg-vallenato-mustard/90 rounded-xs typewriter-cursor" />
         )}
       </p>
 
       <style>{`
-        .champagne-year-sweep {
-          background-image: linear-gradient(
-            110deg,
-            #EAAA00 0%,
-            #FFF0A6 24%,
-            #FFFFFF 45%,
-            #FFF9DE 53%,
-            #FFD700 72%,
-            #EAAA00 100%
-          );
-          background-size: 260% 100%;
-          animation: champagne-sweep 3.8s ease-in-out infinite;
+        .typewriter-cursor {
+          animation: typewriter-blink 0.9s steps(2, start) infinite;
         }
-        @keyframes champagne-sweep {
-          0%, 18% {
-            background-position: 130% 0;
+        @keyframes typewriter-blink {
+          0%, 49% { opacity: 1; }
+          50%, 100% { opacity: 0; }
+        }
+        .hero-glow-pulse {
+          animation: hero-glow-opacity 4.2s ease-in-out infinite;
+          will-change: opacity;
+        }
+        @keyframes hero-glow-opacity {
+          0%, 100% { opacity: 0.72; }
+          50% { opacity: 1; }
+        }
+        .champagne-halo-pulse {
+          animation: champagne-halo 3.6s ease-in-out infinite;
+          will-change: opacity;
+        }
+        @keyframes champagne-halo {
+          0%, 100% { opacity: 0.45; }
+          50% { opacity: 0.95; }
+        }
+        .champagne-layer-sheen {
+          animation: champagne-sheen 3.6s ease-in-out infinite;
+          will-change: opacity;
+        }
+        @keyframes champagne-sheen {
+          0%, 20% { opacity: 0; }
+          48% { opacity: 0.9; }
+          76%, 100% { opacity: 0; }
+        }
+        .champagne-spark-glide {
+          animation: champagne-spark 3.6s ease-in-out infinite;
+          will-change: transform, opacity;
+        }
+        @keyframes champagne-spark {
+          0%, 15% {
+            opacity: 0;
+            transform: translate3d(0%, 3px, 0);
           }
-          68%, 100% {
-            background-position: -130% 0;
+          38% {
+            opacity: 0.95;
+            transform: translate3d(34%, -2px, 0);
+          }
+          65% {
+            opacity: 0.85;
+            transform: translate3d(76%, 0px, 0);
+          }
+          82%, 100% {
+            opacity: 0;
+            transform: translate3d(100%, 3px, 0);
           }
         }
         @media (prefers-reduced-motion: reduce) {
-          .champagne-year-sweep {
+          .typewriter-cursor,
+          .hero-glow-pulse,
+          .champagne-halo-pulse,
+          .champagne-layer-sheen,
+          .champagne-spark-glide {
             animation: none;
-            background-position: 45% 0;
+          }
+          .champagne-layer-sheen,
+          .champagne-spark-glide {
+            opacity: 0;
           }
         }
       `}</style>

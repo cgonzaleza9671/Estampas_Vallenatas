@@ -428,22 +428,45 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) =
         </div>
       )}
 
-      <section className="relative min-h-[85vh] md:min-h-[90vh] w-full overflow-hidden flex items-center justify-center pt-12 pb-8 md:pb-12">
-        {HERO_GALLERY.map((img, index) => (
-          <div key={index} className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 ${index === heroIndex ? 'opacity-100' : 'opacity-0'}`} style={{ backgroundImage: loadedImages.includes(index) ? `url("${img}")` : 'none', filter: (img === "https://i.imgur.com/H7JgO73.jpeg" || img === "https://i.imgur.com/l4iOgsO.jpeg" || img === "https://i.imgur.com/wDz7qUP.jpeg" || img === "https://i.imgur.com/MxktqOB.png") ? 'brightness(0.7) contrast(1.05)' : 'none' }} />
-        ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/80 z-10"></div>
+      <section className="relative min-h-[85vh] md:min-h-[90vh] w-full overflow-hidden flex items-center justify-center pt-12 pb-8 md:pb-12 isolate">
+        {HERO_GALLERY.map((img, index) => {
+          const needsScrim = img === "https://i.imgur.com/H7JgO73.jpeg" || img === "https://i.imgur.com/l4iOgsO.jpeg" || img === "https://i.imgur.com/wDz7qUP.jpeg" || img === "https://i.imgur.com/MxktqOB.png";
+          return (
+            <div
+              key={index}
+              className={`absolute inset-0 bg-cover bg-center transition-opacity duration-1000 will-change-[opacity] ${index === heroIndex ? 'opacity-100' : 'opacity-0'}`}
+              style={{ backgroundImage: loadedImages.includes(index) ? `url("${img}")` : 'none' }}
+            >
+              {needsScrim && <div className="absolute inset-0 bg-black/25 pointer-events-none" />}
+            </div>
+          );
+        })}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-black/80 z-10 pointer-events-none"></div>
         <div className="relative z-20 text-center max-w-5xl px-4 flex flex-col items-center">
-          <span className="text-white font-sans font-light tracking-[0.3em] uppercase mb-4 text-sm md:text-base animate-fade-in-down drop-shadow-[0_2px_4px_rgba(0,0,0,0.8)]">Estampas Vallenatas</span>
-          <h1 className="text-5xl md:text-7xl font-serif text-white mb-4 drop-shadow-[0_4px_12px_rgba(0,0,0,0.9)] leading-[1.1]"><span className="text-vallenato-mustard italic block text-3xl md:text-5xl mb-2">El Museo Digital del</span><span className="text-vallenato-red">Folclor Vallenato</span></h1>
+          <span
+            style={{ textShadow: '0 2px 6px rgba(0,0,0,0.85)' }}
+            className="text-white font-sans font-light tracking-[0.3em] uppercase mb-4 text-sm md:text-base animate-fade-in-down"
+          >
+            Estampas Vallenatas
+          </span>
+          <h1
+            style={{ textShadow: '0 4px 14px rgba(0,0,0,0.88)' }}
+            className="text-5xl md:text-7xl font-serif text-white mb-4 leading-[1.1]"
+          >
+            <span className="text-vallenato-mustard italic block text-3xl md:text-5xl mb-2">El Museo Digital del</span>
+            <span className="text-vallenato-red">Folclor Vallenato</span>
+          </h1>
           
           <TypewriterHeroText />
           
-          <div className="mt-6 md:mt-8 w-[95%] md:w-11/12 lg:max-w-5xl xl:max-w-6xl bg-black/30 backdrop-blur-xl border border-white/20 rounded-[2rem] shadow-2xl flex flex-col lg:flex-row group/cta p-1.5 md:p-2 mx-auto">
+          <div
+            style={{ transform: 'translate3d(0,0,0)' }}
+            className="mt-6 md:mt-8 w-[95%] md:w-11/12 lg:max-w-5xl xl:max-w-6xl bg-black/35 backdrop-blur-xl border border-white/20 rounded-[2rem] shadow-2xl flex flex-col lg:flex-row group/cta p-1.5 md:p-2 mx-auto isolate"
+          >
             <div className="lg:w-3/12 p-4 md:p-5 flex flex-col justify-center items-center lg:items-start text-center lg:text-left relative overflow-hidden bg-white/5 rounded-[1.5rem] border border-white/5 mb-1.5 lg:mb-0 lg:mr-1.5">
                 <div className="absolute inset-0 bg-gradient-to-br from-vallenato-mustard/20 to-transparent opacity-0 group-hover/cta:opacity-100 transition-opacity duration-1000"></div>
                 <div className="bg-white/10 p-1.5 rounded-full mb-2 border border-white/10 relative z-10 hidden lg:block">
-                   <Sparkles size={16} className="text-vallenato-mustard animate-pulse" />
+                   <Sparkles size={16} className="text-vallenato-mustard" />
                 </div>
                 <h3 className="text-lg md:text-xl font-serif text-white font-bold mb-1.5 relative z-10 leading-tight">Empiece su recorrido <br className="hidden lg:block"/><span className="text-vallenato-mustard italic">histórico</span></h3>
                 <p className="text-gray-300 text-[10px] font-light mb-3 relative z-10 leading-relaxed hidden lg:block">Descubra la esencia del folclor a través de nuestra colección de relatos y joyas musicales.</p>
@@ -456,27 +479,27 @@ const Home: React.FC<HomeProps> = ({ onPlayAudio, currentAudioId, isPlaying }) =
             </div>
 
             <div className="lg:w-9/12 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-1.5 md:gap-2">
-                <div onClick={() => navigate('/relatos-legendarios')} className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-mustard/40 hover:bg-vallenato-mustard/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                <div onClick={() => navigate('/relatos-legendarios')} className="bg-white/[0.06] p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-mustard/40 hover:bg-vallenato-mustard/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <BookOpen size={18} className="text-vallenato-mustard mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-vallenato-mustard transition-colors">Relatos<br/>Legendarios</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Crónicas invaluables.</p>
                 </div>
-                <div onClick={() => navigate('/la-memoria-del-acordeon')} className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-red/40 hover:bg-vallenato-red/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                <div onClick={() => navigate('/la-memoria-del-acordeon')} className="bg-white/[0.06] p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-red/40 hover:bg-vallenato-red/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <Headphones size={18} className="text-vallenato-red mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-vallenato-red transition-colors">Audios<br/>Históricos</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Joyas del folclor.</p>
                 </div>
-                <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-red/50 hover:bg-vallenato-red/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noopener noreferrer" className="bg-white/[0.06] p-3 rounded-[1.5rem] border border-white/10 hover:border-vallenato-red/50 hover:bg-vallenato-red/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <Youtube size={18} className="text-white group-hover/card:text-vallenato-red mb-1.5 group-hover/card:scale-110 transition-all relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-white transition-colors">Videoteca<br/>en YouTube</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:flex items-center gap-1 relative z-10 font-light leading-relaxed">Canal oficial <ExternalLink size={8} /></p>
                 </a>
-                <div onClick={() => navigate('/acerca-del-autor')} className="bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-[#3b82f6]/40 hover:bg-[#3b82f6]/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                <div onClick={() => navigate('/acerca-del-autor')} className="bg-white/[0.06] p-3 rounded-[1.5rem] border border-white/10 hover:border-[#3b82f6]/40 hover:bg-[#3b82f6]/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <User size={18} className="text-[#3b82f6] mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-[#3b82f6] transition-colors">Acerca<br/>del Autor</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Álvaro González P.</p>
                 </div>
-                <div onClick={() => navigate('/el-viaje-del-vallenato')} className="col-span-2 md:col-span-1 lg:col-span-1 bg-white/5 backdrop-blur-md p-3 rounded-[1.5rem] border border-white/10 hover:border-[#10b981]/40 hover:bg-[#10b981]/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
+                <div onClick={() => navigate('/el-viaje-del-vallenato')} className="col-span-2 md:col-span-1 lg:col-span-1 bg-white/[0.06] p-3 rounded-[1.5rem] border border-white/10 hover:border-[#10b981]/40 hover:bg-[#10b981]/10 cursor-pointer transition-all duration-300 flex flex-col items-center text-center justify-center relative overflow-hidden group/card shadow-sm">
                    <Globe size={18} className="text-[#10b981] mb-1.5 group-hover/card:scale-110 transition-transform relative z-10" />
                    <h4 className="text-white font-serif font-bold text-[13px] md:text-[14px] mb-0.5 relative z-10 leading-tight group-hover/card:text-[#10b981] transition-colors">El Viaje del<br/>Vallenato</h4>
                    <p className="text-gray-400 text-[8px] hidden xl:block relative z-10 font-light leading-relaxed">Alcance global.</p>
